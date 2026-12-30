@@ -2,7 +2,7 @@ import os, subprocess, re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(os.path.dirname(BASE))
-OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_v1.1.html"))
+OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_v1.2.html"))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 head = open(os.path.join(BASE, "shell_head.html"), encoding="utf-8").read()
@@ -36,6 +36,10 @@ parts = [
     "p15_v11_inspect.js",
     "p16_v11_art2.js",
     "p17_v11_exposure.js",
+    "p18_v12_data.js",
+    "p19_v12_rules.js",
+    "p20_v12_scenes.js",
+    "p21_v12_art.js",
     "p6_ui.js",
 ]
 parts_content = {p: open(os.path.join(BASE, p), encoding="utf-8").read() for p in parts}
@@ -50,7 +54,7 @@ assert tail_anchor in parts_content["p6_ui.js"], "tail anchor missing"
 parts_content["p6_ui.js"] = parts_content["p6_ui.js"].replace(tail_anchor, "}, 250);\n\ntry { initMainlineV05(); } catch (e) { console.error('ML_INIT_ERR', e); window.__mlInitErr = String(e && e.stack || e); }\n\n})();", 1)
 app_js = "\n\n".join(parts_content[p] for p in parts)
 
-chk_path = "/tmp/v11_check_pure.js"
+chk_path = "/tmp/v12_check_pure.js"
 js_for_check = app_js.rsplit("</script>", 1)[0] if "</script>" in app_js else app_js
 open(chk_path, "w", encoding="utf-8").write(js_for_check)
 r = subprocess.run(["node", "--check", chk_path], capture_output=True, text=True)
