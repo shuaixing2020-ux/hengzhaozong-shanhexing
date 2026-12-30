@@ -1,6 +1,6 @@
 import { connectPage } from './cdp.mjs';
 const OUTDIR = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行/验收截图_v0.8';
-const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.2.html';
+const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.3.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -63,7 +63,7 @@ const tagStats = await c.evaluate(`(() => {
   }
   return { bad, keys: Object.keys(V08_OPP_TAGS).length };
 })()`);
-check('全部机缘变体（含 v1.2 高阶 3 模板，共 23 组）：每条正确结论都有 ≥2 条线索支持', tagStats.bad.length === 0 && tagStats.keys === 23, tagStats.bad);
+check('全部机缘变体（含 v1.2 高阶 3 模板 + v1.3 新 4 模板，共 31 组）：每条正确结论都有 ≥2 条线索支持', tagStats.bad.length === 0 && tagStats.keys === 31, tagStats.bad);
 
 // ---- 3) 主案线索标签：三条真相的正确结论各 >=2 支持 ----
 const mainStats = await c.evaluate(`(() => {

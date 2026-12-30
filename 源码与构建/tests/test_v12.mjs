@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const GD = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行';
 const OUTDIR = GD + '/验收截图_v1.2';
 fs.mkdirSync(OUTDIR, { recursive: true });
-const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.2.html';
+const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.3.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -36,19 +36,19 @@ const boot = await c.evaluate(`(() => {
     scenes: Object.keys(g.SCENES || {}),
     mapNodes: [!!g.mapLabelScreenPos('library'), !!g.mapLabelScreenPos('danxia')],
     routeCount: (() => { const ns = ['gate','market','ravine','library','danxia']; let n = 0; for (let i=0;i<ns.length;i++) for (let j=i+1;j<ns.length;j++){ const e = g.estimateRoute(ns[i], ns[j]); if (e && e.route && e.route.dist > 0) n++; } return n; })(),
-    tplCount: g.v12 && g.v12.HI_TPL_IDS ? 8 + g.v12.HI_TPL_IDS.length : 0,
+    tplCount: g.v12 && g.v12.HI_TPL_IDS ? 8 + g.v12.HI_TPL_IDS.length + (g.v13 && g.v13.TPL_IDS ? g.v13.TPL_IDS.length : 0) : 0,
     hiTpls: g.v12 ? g.v12.HI_TPL_IDS : null,
-    hiSpawnTags: (() => { const r = ['jinsui','cangjing','shihuo'].map(t => { const o = g.spawnOpportunity(t, 0); return !!o && !!o.tplId; }); g.state.opps = g.state.opps.filter(o => ['jinsui','cangjing','shihuo'].indexOf(o.tplId) < 0); return r; })(),
+    hiSpawnTags: (() => { const ids = ['jinsui','cangjing','shihuo','songjun','canfu','chenxiang','huodan']; const r = ids.map(t => { const o = g.spawnOpportunity(t, 0); return !!o && !!o.tplId; }); g.state.opps = g.state.opps.filter(o => ids.indexOf(o.tplId) < 0); return r; })(),
     inspectCount: g.inspect ? g.inspect.keys().length : 0,
     art: g.v12 && g.v12.art ? g.v12.art() : null,
     items: { ning: !!g.ITEMS.dan_ningyuan, jinsui: !!g.ITEMS.item_jinsui }
   };
 })()`);
 check('v1.2 接口挂载且初始化无错误', boot.v12 && !boot.err && boot.errList.length === 0, [boot.err, boot.errList]);
-check('五个场景就绪（gate/market/ravine/library/danxia）', boot.scenes.length === 5 && boot.scenes.includes('library') && boot.scenes.includes('danxia'), boot.scenes);
+check('五个场景就绪（v1.3 起共十处，仍含 library/danxia）', boot.scenes.length === 10 && boot.scenes.includes('library') && boot.scenes.includes('danxia'), boot.scenes);
 check('沙盘五节点 + 十条路线（新节点有标签、两两可达）', boot.mapNodes[0] && boot.mapNodes[1] && boot.routeCount === 10, { nodes: boot.mapNodes, routes: boot.routeCount });
-check('机缘模板共 11 个（3 个高阶）、新模板 0/1 版均可生成、新物品入册', boot.tplCount === 11 && boot.hiSpawnTags.every(Boolean) && boot.items.ning && boot.items.jinsui, { tpl: boot.tplCount, hi: boot.hiTpls });
-check('新场景勘验特写 6 处 + 氛围粒子/灵环就位', boot.inspectCount === 18 && boot.art && boot.art.pages === 12 && boot.art.embers === 18 && boot.art.sparks === 6 && boot.art.aura === true, boot.art);
+check('机缘模板共 15 个（3 个高阶 + v1.3 新 4）、新模板 0/1 版均可生成、新物品入册', boot.tplCount === 15 && boot.hiSpawnTags.every(Boolean) && boot.items.ning && boot.items.jinsui, { tpl: boot.tplCount, hi: boot.hiTpls });
+check('新场景勘验特写 6 处（v1.3 共 30 处）+ 氛围粒子/灵环就位', boot.inspectCount === 30 && boot.art && boot.art.pages === 12 && boot.art.embers === 18 && boot.art.sparks === 6 && boot.art.aura === true, boot.art);
 
 // 7 条新路线均可估算
 const routes = await c.evaluate(`(() => {
@@ -261,11 +261,11 @@ const hiSpawn = await c.evaluate(`(() => {
   __game.state.realmIdx = 2; __game.state.layer = 2;
   const list = [];
   for (let i = 0; i < 6; i++){ const o = __game.spawnOpportunity(); list.push(o && o.tplId); }
-  __game.state.opps = __game.state.opps.filter(o => ['jinsui','cangjing','shihuo'].indexOf(o.tplId) < 0);
+  __game.state.opps = __game.state.opps.filter(o => ['jinsui','cangjing','shihuo','songjun','canfu','chenxiang','huodan'].indexOf(o.tplId) < 0);
   __game.spawnOpportunity('jinsui', 0, 0);
   return list;
 })()`);
-check('筑基以上机缘池：spawnOpportunity 全部抽到高阶模板（jinsui/cangjing/shihuo）', hiSpawn.every(x => ['jinsui', 'cangjing', 'shihuo'].includes(x)), hiSpawn);
+check('筑基以上机缘池：spawnOpportunity 全部抽到高阶模板（v1.2 三模板 + v1.3 新四模板）', hiSpawn.every(x => ['jinsui', 'cangjing', 'shihuo', 'songjun', 'canfu', 'chenxiang', 'huodan'].includes(x)), hiSpawn);
 
 const hiEv = await c.evaluate(`(() => {
   const opp = __game.state.opps.find(o => ['jinsui','cangjing','shihuo'].includes(o.tplId) && o.status === 'open');
