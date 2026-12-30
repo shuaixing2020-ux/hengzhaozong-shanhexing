@@ -1,6 +1,6 @@
 import { connectPage } from './cdp.mjs';
 const OUTDIR = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行/验收截图_v1.0';
-const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.0.html';
+const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.1.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -18,6 +18,8 @@ for (let i = 0; i < 40; i++) {
 }
 check('初始加载无运行时异常', c.errors.length === 0, c.errors);
 if (await c.evaluate('!!document.querySelector("[data-lgpick]")')) { await c.clickSelector('[data-lgpick]', 0); await sleep(400); }
+
+await sleep(250); await c.evaluate('window.__game && __game.guide && __game.guide.skip()');
 c.errors.length = 0;
 const boot = await c.evaluate(`(() => { const x = __game.v10 || {}; return { keys: Object.keys(x).length, err: window.__mlInitErr || null, errList: window.__errList || [] }; })()`);
 check('v1.0 接口已挂 window.__game.v10', boot.keys >= 12, boot.keys);

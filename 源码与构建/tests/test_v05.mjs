@@ -1,6 +1,6 @@
 import { connectPage } from './cdp.mjs';
 const OUTDIR = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行/验收截图_v0.5';
-const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v0.5.html';
+const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.1.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -23,6 +23,7 @@ check('初始加载无运行时异常', c.errors.length === 0, c.errors);
 const evOpen = await c.evaluate('!!document.querySelector("[data-lgpick]")');
 check('开局灵根三选一弹出', evOpen);
 if (evOpen) { await c.clickSelector('[data-lgpick]', 0); await sleep(400); }
+await sleep(250); await c.evaluate('window.__game && __game.guide && __game.guide.skip()');
 check('选择灵根后事件窗关闭', await c.evaluate('!document.getElementById("eventRoot").classList.contains("show")'));
 
 c.errors.length = 0; // 隔离导航前旧会话迟到事件

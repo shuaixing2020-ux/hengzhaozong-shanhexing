@@ -1,6 +1,6 @@
 import { connectPage } from './cdp.mjs';
 const OUTDIR = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行/验收截图_v0.9';
-const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v0.9.html';
+const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.1.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -20,6 +20,7 @@ for (let i = 0; i < 40; i++) {
 check('初始加载无运行时异常', c.errors.length === 0, c.errors);
 const evOpen = await c.evaluate('!!document.querySelector("[data-lgpick]")');
 if (evOpen) { await c.clickSelector('[data-lgpick]', 0); await sleep(400); }
+await sleep(250); await c.evaluate('window.__game && __game.guide && __game.guide.skip()');
 c.errors.length = 0;
 // v1.0 起同一个模板有 3 套内鬼：老用例按第 0 套（原内鬼）验回归
 await c.evaluate('window.__v10BaseCastOnly = true');
