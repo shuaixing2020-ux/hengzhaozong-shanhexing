@@ -1,0 +1,37 @@
+{
+  "tool": "cangjie-tools v2.5.0",
+  "published_hashes": {
+    "SKILL.md": "ce9090956622414060bcee352b90a4e4d79eb39f9767f8337fd25a882daccb75",
+    "references/capabilities/faction-economy.md": "9a06a7b061ca2a400a62ac25e64c5d821689e9b556fa0b553bd377f84d4748ff",
+    "references/capabilities/game-design-translation.md": "b658a2bfd99e01b1a225a868405299e0a3ae3f18a88c8d0f98f94860091f6c04",
+    "references/capabilities/goldfinger-rules.md": "1be84bbf7c70145f06b52467912d129395dad2fa2f7e8f2b3ad7ad2f380167f0",
+    "references/capabilities/narrative-engine.md": "27107db2d126ec78fff6652fd2c1d5ec3177c1263b211c48f54f582aa5102862",
+    "references/capabilities/panel-rules.md": "588f2b02cbb66dfd333be9d60c8a9f75969d84ed0de4ef9a29b465338384231b",
+    "references/capabilities/proficiency-economy.md": "c7dbe910b5d2f0d7344e5aced12bd09807dc03451b5adefdb908a2a0081269a0",
+    "references/capabilities/realm-lifespan.md": "64e2af57dc30ee0aeaa42220b8cab92cb7b42be4ab134e4266e6b399fea63c04",
+    "references/capability-index.md": "62e2a527f37cf6007d5e8cdeeaf7d4cc97d0e4e7df786cd3a91a75a8d31ba787",
+    "references/cheatsheet.md": "9a5acfd11d83977b7348aa50e85dfdc00ed3b01bbec558800b213ec5b29bd39f",
+    "references/glossary.md": "820b6a450c76de53e7b26eb97ed5d038a08776a7f4b5b73751c18dba2097400e",
+    "references/overview.md": "91eb4f26bafd90a9e106357b9e5a96921bb6c6fcd5e9fce1b81d0326f8d3af99"
+  },
+  "note": "update/重编译前比对 published_hashes；检测到本地手改不得静默覆盖",
+  "bundle_id": "bundle.mianban-yizheng",
+  "bundle_sha256": "074d2bf59fa8d261494159dc448fb104c26ca841eb1e850547104fe252f6b649",
+  "variant": "single",
+  "run_id": "run-20261230-131636-6756bd",
+  "decision": {
+    "schema_version": 1,
+    "requested": "single",
+    "selected": "single",
+    "decision_policy": "single-first-v1",
+    "skill_budget": 8,
+    "promoted_count": 0,
+    "capability_count": 7,
+    "reasons": [
+      "用户显式选择 single，auto 决策器不覆盖用户选择"
+    ],
+    "alternative": "compact pack（1 个来源路由入口 + 0 个晋级 Skill，共 1 个可发现入口）",
+    "user_confirmed": true,
+    "preserve_strategy_on_update": true
+  }
+}

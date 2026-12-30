@@ -1,0 +1,63 @@
+import os, subprocess, re
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+PROJ = os.path.dirname(os.path.dirname(BASE))
+OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_v0.5.html"))
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+
+head = open(os.path.join(BASE, "shell_head.html"), encoding="utf-8").read()
+three = open(os.path.join(BASE, "three.inline.js"), encoding="utf-8").read()
+head = head.replace("/*__THREE_LIB__*/", three)
+
+parts = [
+    "gen_assets.js", "gen_icons_extra.js", "gen_icons_v05.js",
+    "p1_core.js",
+    "sculta_data.js",
+    "p1c_assets.js",
+    "p2_map.js",
+    "p3_scenes.js",
+    "p4_data.js",
+    "p5_logic.js",
+    "p5b_logic2.js",
+    "p7_bag_baiyi.js",
+    "p8a_cult_core.js",
+    "p8b_opps_scheme.js",
+    "p8c_mainline_ui.js",
+    "p6_ui.js",
+]
+parts_content = {p: open(os.path.join(BASE, p), encoding="utf-8").read() for p in parts}
+# 开局改为练气初期 1 层起步（v0.4 为展示脚力写死 6 层）
+assert parts_content["p5_logic.js"].count("layer: 6,") == 1
+parts_content["p5_logic.js"] = parts_content["p5_logic.js"].replace("layer: 6,", "layer: 1,", 1)
+# 注入主线初始化到主循环启动之后（此时所有 DOM、HUD、window.__game 均已就绪）
+assert parts_content["p6_ui.js"].count("startMainLoop();") == 1
+parts_content["p6_ui.js"] = parts_content["p6_ui.js"].replace("startMainLoop();", "startMainLoop();", 1)
+tail_anchor = "}, 250);\n\n})();"
+assert tail_anchor in parts_content["p6_ui.js"], "tail anchor missing"
+parts_content["p6_ui.js"] = parts_content["p6_ui.js"].replace(tail_anchor, "}, 250);\n\ntry { initMainlineV05(); } catch (e) { console.error('ML_INIT_ERR', e); window.__mlInitErr = String(e && e.stack || e); }\n\n})();", 1)
+app_js = "\n\n".join(parts_content[p] for p in parts)
+
+chk_path = "/tmp/v05_check_pure.js"
+js_for_check = app_js.rsplit("</script>", 1)[0] if "</script>" in app_js else app_js
+open(chk_path, "w", encoding="utf-8").write(js_for_check)
+r = subprocess.run(["node", "--check", chk_path], capture_output=True, text=True)
+if r.returncode != 0:
+    print("JS SYNTAX ERROR!")
+    print(r.stderr)
+    raise SystemExit(1)
+
+body_end = "</body>\n</html>"
+if "</body>" in app_js:
+    app_part, _ = app_js.split("</script>", 1)
+    html = head + app_part + "</script>\n" + body_end
+else:
+    html = head + app_js + "</script>\n" + body_end
+assert "/*__THREE_LIB__*/" not in html
+assert html.count("<script>") == 2 and html.count("</script>") == 2 and "</body>" in html, (html.count("<script>"), html.count("</script>"))
+if "<head>" in html:
+    html = html.replace("<head>", "<head><script>window.addEventListener('error',function(e){(window.__errList=window.__errList||[]).push(String(e.message)+' @ line '+e.lineno+':'+e.colno);});</script>", 1)
+elif "<meta" in html:
+    i0 = html.index("<meta")
+    html = html[:i0] + "<script>window.addEventListener('error',function(e){(window.__errList=window.__errList||[]).push(String(e.message)+' @ line '+e.lineno+':'+e.colno);});</script>" + html[i0:]
+open(OUT, "w", encoding="utf-8").write(html)
+print("BUILT OK ->", OUT, "size =", len(html.encode("utf-8")))

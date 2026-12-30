@@ -1,0 +1,10 @@
+.DS_Store
+._*
+Thumbs.db
+*.log
+__pycache__/
+node_modules/
+_原始迁移包/
+_交付包/
+蒸馏Skill与参考/books/*/source/
+蒸馏Skill与参考/books/*/.cangjie/

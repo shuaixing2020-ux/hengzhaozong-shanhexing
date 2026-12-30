@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>衡照宗 · 山河行｜修仙推理游戏 3D 地图与移动原型 v0.2</title>
+<style>
+  :root{
+    --gold:#d9b56c; --gold-soft:#b39252; --paper:#efe6cf; --ink:#2b2117;
+    --panel:rgba(9,17,23,.78); --line:rgba(217,181,108,.34);
+    --ok:#8fd0a5; --warn:#e8c26a; --bad:#ef7b67; --cyan:#8fd3de;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;overflow:hidden;background:#071016;}
+  body{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;color:var(--paper);-webkit-font-smoothing:antialiased;user-select:none;}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+  #scene.dragging{cursor:grabbing;} #scene.pointing{cursor:pointer;}
+
+  /* ---------- 顶栏 ---------- */
+  .top-wrap{position:fixed;left:16px;right:16px;top:12px;z-index:10;pointer-events:none;display:flex;flex-direction:column;gap:6px;}
+  .tbar{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);
+    border-radius:4px;padding:6px 10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.3);}
+  .brand{display:flex;align-items:center;gap:8px;margin-right:4px;}
+  .seal{width:26px;height:26px;border:1.5px solid #b8392b;color:#e05a45;font-size:16px;line-height:24px;text-align:center;border-radius:3px;background:rgba(90,18,12,.35);flex:none;}
+  .brand b{color:var(--gold);font-size:15px;letter-spacing:.12em;font-weight:700;}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:3px;background:rgba(255,255,255,.045);border:1px solid rgba(217,181,108,.22);font-size:12.5px;letter-spacing:.04em;}
+  .pill.gold{color:var(--gold);border-color:rgba(217,181,108,.45);}
+  .pill.time{font-variant-numeric:tabular-nums;color:#f5e8c8;}
+  .pill.ok{color:var(--ok);border-color:rgba(143,208,165,.4);}
+  .pill.warn{color:var(--warn);border-color:rgba(232,194,106,.45);}
+  .pill.bad{color:var(--bad);border-color:rgba(239,123,103,.45);}
+  .sep{width:1px;height:20px;background:rgba(217,181,108,.2);margin:0 2px;}
+  .btn{appearance:none;border:1px solid rgba(217,181,108,.34);background:rgba(14,24,31,.85);color:var(--paper);
+    padding:5px 10px;font-size:12.5px;letter-spacing:.05em;font-family:inherit;border-radius:3px;cursor:pointer;transition:all .16s;line-height:1.4;}
+  .btn:hover{border-color:var(--gold);color:#ffefc8;background:rgba(35,48,58,.9);}
+  .btn.active{background:rgba(135,96,34,.62);border-color:var(--gold);color:#ffefc8;}
+  .btn.gold{background:rgba(150,108,38,.55);border-color:var(--gold);color:#fff0c8;font-weight:700;}
+  .btn.gold:hover{background:rgba(180,128,45,.75);}
+  .btn.danger{border-color:rgba(239,123,103,.55);color:#ffb4a6;}
+  .btn:disabled{opacity:.38;cursor:not-allowed;border-color:rgba(200,200,200,.2);}
+  .btn.lg{padding:8px 16px;font-size:13.5px;}
+  .btn.sm{padding:3px 7px;font-size:11.5px;}
+  .spacer{flex:1;}
+
+  /* ---------- 左右面板 ---------- */
+  .side-panel{position:fixed;top:108px;z-index:8;width:262px;max-height:calc(100vh - 158px);overflow-y:auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:11px 12px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.32);}
+  #leftPanel{left:16px;}
+  #rightPanel{right:16px;width:326px;}
+  .side-panel::-webkit-scrollbar{width:5px;} .side-panel::-webkit-scrollbar-thumb{background:rgba(217,181,108,.3);border-radius:3px;}
+  .sec-title{font-size:12px;letter-spacing:.18em;color:var(--gold);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;}
+  .card-line{font-size:12px;line-height:1.7;color:rgba(239,231,210,.88);margin:2px 0;}
+  .muted{color:rgba(239,231,210,.58);font-size:11.5px;line-height:1.6;}
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px dashed rgba(217,181,108,.1);}
+  .kv:last-child{border-bottom:none;}
+  .kv .k{color:rgba(239,231,210,.65);} .kv .v{color:#f3e7ca;font-variant-numeric:tabular-nums;}
+  .bar-row{display:flex;align-items:center;gap:6px;font-size:11px;margin:4px 0;color:rgba(239,231,210,.8);}
+  .bar-row .lbl{width:28px;flex:none;}
+  .bar{flex:1;height:7px;background:rgba(255,255,255,.09);border-radius:4px;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:4px;}
+  .divider{height:1px;background:rgba(217,181,108,.2);margin:9px 0;}
+  .node-card{border:1px solid rgba(217,181,108,.28);background:rgba(255,255,255,.03);border-radius:3px;padding:8px 10px;margin-bottom:7px;cursor:pointer;transition:all .16s;}
+  .node-card:hover{border-color:rgba(217,181,108,.75);background:rgba(255,255,255,.06);}
+  .node-card.sel{border-color:var(--gold);background:rgba(150,108,38,.28);box-shadow:0 0 0 1px rgba(217,181,108,.35) inset;}
+  .node-card.here{border-style:dashed;opacity:.85;cursor:default;}
+  .node-card .nt{display:flex;justify-content:space-between;font-size:13.5px;color:var(--gold);font-weight:700;margin-bottom:3px;}
+  .poi-btn{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;margin-bottom:5px;background:rgba(255,255,255,.035);}
+  .poi-btn span.sub{font-size:11px;color:rgba(239,231,210,.55);}
+  .tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:2px;border:1px solid rgba(217,181,108,.3);margin:2px 3px 2px 0;color:rgba(239,231,210,.85);}
+  .tag.ok{color:var(--ok);border-color:rgba(143,208,165,.45);} .tag.warn{color:var(--warn);border-color:rgba(232,194,106,.45);} .tag.bad{color:var(--bad);border-color:rgba(239,123,103,.5);}
+  .prog-wrap{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin:6px 0;}
+  .prog-wrap i{display:block;height:100%;background:linear-gradient(90deg,#9c7432,#e8c26a);}
+
+  /* ---------- 底部提示 ---------- */
+  #bottomHint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:7;pointer-events:none;
+    font-size:12px;letter-spacing:.08em;color:rgba(239,231,210,.8);text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 16px rgba(0,0,0,.8);
+    background:rgba(6,12,17,.45);padding:4px 12px;border-radius:12px;white-space:nowrap;}
+
+  /* ---------- 弹窗 ---------- */
+  #modalRoot{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(2,6,10,.56);backdrop-filter:blur(2px);}
+  #modalRoot.show{display:flex;}
+  #eventRoot{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(2,6,10,.68);}
+  #eventRoot.show{display:flex;}
+  .modal{width:min(760px,calc(100vw - 40px));max-height:86vh;overflow-y:auto;background:rgba(11,20,27,.96);border:1px solid var(--gold-soft);
+    border-radius:5px;padding:20px 24px;box-shadow:0 24px 70px rgba(0,0,0,.6);position:relative;}
+  .modal.wide{width:min(900px,calc(100vw - 40px));}
+  .modal::-webkit-scrollbar{width:6px;} .modal::-webkit-scrollbar-thumb{background:rgba(217,181,108,.35);border-radius:3px;}
+  .modal h2{margin:0 0 6px;font-size:20px;color:var(--gold);letter-spacing:.12em;}
+  .modal h4{margin:12px 0 6px;font-size:14px;color:var(--gold);letter-spacing:.08em;}
+  .modal .close{position:absolute;right:14px;top:12px;background:none;border:1px solid rgba(217,181,108,.3);color:var(--paper);border-radius:3px;font-size:16px;cursor:pointer;width:28px;height:28px;line-height:1;}
+  .modal .close:hover{color:var(--gold);border-color:var(--gold);}
+  /* 木刻卷宗风（线索册） */
+  .modal.paper{background:linear-gradient(135deg,#efe6cf,#e5d8b8);color:var(--ink);border:3px double #6a4e2c;box-shadow:0 24px 70px rgba(0,0,0,.65);}
+  .modal.paper h2{color:#5b231a;letter-spacing:.2em;border-bottom:2px solid #8d3324;padding-bottom:8px;}
+  .modal.paper h4{color:#7a2b1f;}
+  .modal.paper .close{border-color:#8d6d45;color:#5b3c20;}
+  .clue-item{border:1px solid rgba(107,78,44,.4);background:rgba(255,250,235,.5);padding:10px 12px;margin-bottom:8px;border-radius:2px;}
+  .clue-item .ct{font-weight:700;color:#5b231a;font-size:14.5px;display:flex;justify-content:space-between;}
+  .clue-item .cb{margin-top:5px;font-size:13px;line-height:1.8;color:#2d2218;}
+  .clue-item .cs{font-size:11.5px;color:#7a5c38;margin-top:4px;}
+  .dark-box{background:rgba(255,255,255,.045);border:1px solid rgba(217,181,108,.24);border-radius:3px;padding:10px 12px;margin-bottom:8px;}
+  .dark-box .dt{color:var(--gold);font-weight:700;font-size:14px;margin-bottom:4px;}
+  .dark-box p{margin:4px 0;font-size:12.5px;line-height:1.8;color:rgba(239,231,210,.9);}
+  select{font-family:inherit;background:#12202a;color:var(--paper);border:1px solid rgba(217,181,108,.4);border-radius:3px;padding:6px 8px;font-size:13px;}
+  input[type=text]{font-family:inherit;background:#12202a;color:var(--paper);border:1px solid rgba(217,181,108,.4);border-radius:3px;padding:7px 10px;font-size:14px;}
+  input[type=range]{accent-color:#d9b56c;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .lg-card{border:1px solid rgba(217,181,108,.35);background:rgba(255,255,255,.035);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px;}
+  .lg-card h4{margin:0;color:var(--gold);font-size:15px;}
+  .lg-card p{margin:0;font-size:12px;line-height:1.7;color:rgba(239,231,210,.85);}
+
+  /* ---------- tooltip / toast / 闪电 / loading ---------- */
+  #tooltip{position:fixed;z-index:30;pointer-events:none;display:none;padding:5px 10px;border:1px solid rgba(217,181,108,.55);
+    background:rgba(6,12,17,.9);color:#f4e7c6;font-size:12px;border-radius:2px;white-space:nowrap;}
+  #toastBox{position:fixed;left:50%;top:106px;transform:translateX(-50%);z-index:55;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;}
+  .toast{background:rgba(12,22,30,.92);border:1px solid rgba(217,181,108,.55);color:#f6e8c6;padding:7px 16px;border-radius:3px;font-size:13px;
+    letter-spacing:.05em;box-shadow:0 8px 26px rgba(0,0,0,.45);animation:tin .25s ease-out;}
+  .toast.clue{border-color:#e8c26a;background:rgba(54,36,10,.95);color:#ffe9b5;}
+  @keyframes tin{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+  #lightning{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle at 30% 20%,rgba(200,235,255,.85),rgba(120,180,230,.25) 45%,transparent 75%);opacity:0;}
+  #loading{position:fixed;inset:0;z-index:100;background:#060d13;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .5s;}
+  #loading .lt{font-size:24px;letter-spacing:.5em;color:var(--gold);}
+  #loading .ls{font-size:13px;letter-spacing:.2em;color:rgba(235,226,205,.55);}
+
+  @media (max-width:1000px){
+    #leftPanel{width:224px;} #rightPanel{width:276px;}
+    .top-wrap{left:8px;right:8px;top:8px;}
+    .side-panel{top:146px;}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="top-wrap">
+  <div class="tbar" id="barRow1">
+    <div class="brand"><div class="seal">衡</div><b>衡照宗 · 山河行</b></div>
+    <span class="pill gold" id="placeBadge">区域图 · 水墨沙盘</span>
+    <span class="pill time" id="timeBadge">第1日 辰时 · 08:00</span>
+    <span class="pill ok" id="simState">区域图（时间暂停）</span>
+    <span class="spacer"></span>
+    <button class="btn gold" id="btnMode">进入当前场景</button>
+    <button class="btn" id="btnCharSheet">角色 / 灵根</button>
+    <button class="btn" id="btnSave">存读档</button>
+  </div>
+  <div class="tbar" id="barRow2">
+    <span class="muted">天气</span>
+    <button class="btn sm" data-weather="rain">雨雪</button>
+    <button class="btn sm" data-weather="fog">大雾</button>
+    <button class="btn sm" data-weather="clear">晴</button>
+    <div class="sep"></div>
+    <span class="muted">倍速</span>
+    <button class="btn sm" data-speed="0">暂停</button>
+    <button class="btn sm" data-speed="1">1x</button>
+    <button class="btn sm" data-speed="2">2x</button>
+    <button class="btn sm" data-speed="5">5x</button>
+    <button class="btn sm" data-speed="10">10x</button>
+    <div class="sep"></div>
+    <button class="btn sm" id="btnClues">线索册</button>
+    <button class="btn sm" id="btnTa">推演台</button>
+    <button class="btn sm" id="btnBaiyi">百艺谱</button>
+    <button class="btn sm" id="btnDeduce">立论 · 设局</button>
+    <button class="btn sm" id="btnRiddle">残卷谜</button>
+    <div class="sep"></div>
+    <span class="muted">天色</span>
+    <button class="btn sm" id="btnLight">阴雨</button>
+  </div>
+</div>
+
+<div id="leftPanel" class="side-panel"><div id="charPanel"></div></div>
+<div id="rightPanel" class="side-panel"><div id="contextPanel"></div></div>
+
+<div id="bottomHint">区域图：点击目的地卡片或沙盘地标预览行程 · 场景内：左键点地面走位、点人物/发光标记靠近交互</div>
+<div id="tooltip"></div>
+<div id="toastBox"></div>
+<div id="lightning"></div>
+
+<div id="modalRoot"><div class="modal" id="modalBox"></div></div>
+<div id="eventRoot"><div class="modal" id="eventBox" style="width:min(600px,calc(100vw - 40px));"></div></div>
+
+<div id="loading"><div class="lt">衡 照 宗</div><div class="ls">正在铺开山河图与三维场景……</div></div>
+
+<script>
+/*__THREE_LIB__*/
+</script>
+<script>
