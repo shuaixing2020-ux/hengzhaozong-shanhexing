@@ -3,9 +3,9 @@
 import { connectPage } from './cdp.mjs';
 import fs from 'node:fs';
 const GD = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行';
-const OUTDIR = GD + '/验收截图_v1.3';
+const OUTDIR = GD + '/验收截图_v1.4/回归_v13';
 fs.mkdirSync(OUTDIR, { recursive: true });
-const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.3.html';
+const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.4.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -321,7 +321,8 @@ check('新物品可服用：百年茯苓气血+6/神识+18；养魂丹神识+30 
 const gaz = await c.evaluate(`(() => { try { __game.v13.openGazette(); const t = document.getElementById('modalBox').innerText; __game.closeModal(true); return t.includes('邸报'); } catch (e) { return 'ERR:' + e.message; } })()`);
 check('邸报可打开（含告破 / 风声过期记录）', gaz === true, gaz);
 const matrix = await c.evaluate(`(() => {
-  const g = __game, cu = g.v13.culpritOf('zhaoxin'), v = g.v13.ensure();
+  const g = __game, v = g.v13.ensure();
+  const cu = g.v13.CASES.zhaoxin.culprits.find(x => x.best !== 'jie') || g.v13.CASES.zhaoxin.culprits[0];
   g.v13.setTruth('zhaoxin', cu.id); g.v13.addAllClues('zhaoxin');
   const all = cu.clues; const first = s => all.find(c => c.slot === s);
   const put = (who, want, how, ew, ewant, ehow) => { v.cases.zhaoxin.judge = { who: who, want: want, how: how, evWho: ew || '', evWant: ewant || '', evHow: ehow || '' }; };

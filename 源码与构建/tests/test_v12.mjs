@@ -2,9 +2,9 @@
 import { connectPage } from './cdp.mjs';
 import fs from 'node:fs';
 const GD = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行';
-const OUTDIR = GD + '/验收截图_v1.2';
+const OUTDIR = GD + '/验收截图_v1.4/回归_v12';
 fs.mkdirSync(OUTDIR, { recursive: true });
-const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.3.html';
+const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.4.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);

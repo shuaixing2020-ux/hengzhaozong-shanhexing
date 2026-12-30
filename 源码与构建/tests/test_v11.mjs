@@ -1,9 +1,9 @@
 // v1.1 验收测试：新手引导 / 统一卷宗 / 2D 勘验特写 / 远山云海 + 顶栏收起 + 镜头 / 暴露度异象
 import { connectPage } from './cdp.mjs';
-const OUTDIR = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行/验收截图_v1.1';
+const OUTDIR = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行/验收截图_v1.4/回归_v11';
 import fs from 'node:fs';
 fs.mkdirSync(OUTDIR, { recursive: true });
-const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.3.html';
+const URL = 'file:///home/user/Doubao/chats/38462713461158402/衡照宗山河行/可玩版本/衡照宗山河行_3D地图与移动_v1.4.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -95,7 +95,7 @@ const cb1 = await c.evaluate(`(() => {
   __game.openCaseBook('main');
   __game.applyPanelVisibility && __game.applyPanelVisibility();
   const mb = document.getElementById('modalBox');
-  return { open: document.getElementById('modalRoot').classList.contains('show'), wrap: !!mb.querySelector('.cb-wrap'), main: !!mb.querySelector('[data-cb-main]'), opps: mb.querySelectorAll('[data-opp-detail]').length, dWho: !!document.getElementById('dWho'), dEv: !!document.getElementById('dEvWho'), runplot: mb.querySelectorAll('[data-runplot]').length, dirTitle: (mb.querySelector('.cb-dir') || {}).innerText ? mb.querySelector('.cb-dir').innerText.slice(0, 40) : '' };
+  return { open: document.getElementById('modalRoot').classList.contains('show'), wrap: !!mb.querySelector('.cb-wrap'), main: !!mb.querySelector('[data-v13case="duanhun"]'), opps: mb.querySelectorAll('[data-opp-detail]').length, dWho: !!document.getElementById('v13Who'), dEv: !!document.getElementById('v13EvWho'), runplot: mb.querySelectorAll('[data-v13submit]').length, dirTitle: (mb.querySelector('.cb-dir') || {}).innerText ? mb.querySelector('.cb-dir').innerText.slice(0, 40) : '' };
 })()`);
 check('统一卷宗：主案页（左目录 + 右页，三格研判 + 证据上槽 + 设局按钮）', cb1.open && cb1.wrap && cb1.main && cb1.opps >= 3 && cb1.dWho && cb1.dEv && cb1.runplot >= 1, { open: cb1.open, wrap: cb1.wrap, main: cb1.main, opps: cb1.opps, dWho: cb1.dWho, dEv: cb1.dEv, runplot: cb1.runplot });
 
@@ -109,15 +109,15 @@ const cb2 = await c.evaluate(`(() => {
 check('统一卷宗：点目录机缘项 → 机缘页（odWho/odWant/odHow/odEv* 证据槽/data-oprun/opBtnInv 全保留）', cb2.odWho && cb2.odWant && cb2.odHow && cb2.odEv && cb2.odEvOpts >= 1 && cb2.run === 3 && cb2.inv, cb2);
 
 // 真实鼠标点回主案
-await c.clickSelector('#modalBox [data-cb-main]', 0); await sleep(300);
-check('统一卷宗：点「主案」目录项切回主案页', await c.evaluate(`!!document.getElementById('dWho') && __game.casebook.sel.kind === 'main'`), await c.evaluate('__game.casebook.sel'));
+await c.clickSelector('#modalBox [data-v13case="duanhun"]', 0); await sleep(300);
+check('统一卷宗：点「主案」目录项切回主案页', await c.evaluate(`!!document.getElementById('v13Who') && __game.casebook.sel.kind === 'main'`), await c.evaluate('__game.casebook.sel'));
 
 // 立论键在统一卷宗下走同一条路
 const cb3 = await c.evaluate(`(() => { __game.closeModal(); __game.openDeduceModal(); const a = __game.casebook.sel.kind; __game.closeModal(); document.getElementById('btnClues').click(); const b = __game.casebook.sel.kind; const opened = document.getElementById('modalRoot').classList.contains('show'); __game.closeModal(); return { a, b, opened }; })()`);
 check('openDeduceModal / 卷宗按钮 都并入同一卷宗', cb3.a === 'main' && cb3.b === 'main' && cb3.opened, cb3);
 
 // 立论未解锁 → 主案不渲染研判/设局
-const cb4 = await c.evaluate(`(() => { __game.guide.reset(); __game.openCaseBook('main'); const mb = document.getElementById('modalBox'); const r = { hasD: !!document.getElementById('dWho'), hasRun: mb.querySelectorAll('[data-runplot]').length, hint: mb.innerText.includes('集齐') || mb.innerText.includes('线索') }; __game.closeModal(); __game.guide.skip(); return r; })()`);
+const cb4 = await c.evaluate(`(() => { __game.guide.reset(); __game.openCaseBook('main'); const mb = document.getElementById('modalBox'); const r = { hasD: !!document.getElementById('v13Who'), hasRun: mb.querySelectorAll('[data-v13submit]').length, hint: mb.innerText.includes('尚未解锁') || mb.innerText.includes('线索') }; __game.closeModal(); __game.guide.skip(); return r; })()`);
 check('引导未解锁「立论·设局」→ 主案卷宗只显示提示，不渲染研判三格/设局按钮', cb4.hasD === false && cb4.hasRun === 0 && cb4.hint, cb4);
 await c.evaluate('__game.renderAllUI()');
 

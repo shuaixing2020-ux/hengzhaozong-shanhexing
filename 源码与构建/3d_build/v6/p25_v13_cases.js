@@ -71,7 +71,7 @@ function v13CasePageHtml(cid){
   }
   h += '<div class="cb-cols" style="margin-top:8px;">';
   h += '<div class="dark-box cb-col-l" style="margin:0;">' + v13ClueListHtml(found, false) +
-    '<p class="muted" style="font-size:11px;margin:8px 0 0;line-height:1.7;">线索从「点人、点物、勘验特写」里来：查探地火井、金髓崖、老松钉、沉钟、残炉、水井、照心壁，或找相应的人说话（吴二、邋遢张、阿芷、老聂、阿湄、小满、半聋老头……）。找不到就去这几个地方多转转。</p></div>';
+    '' + (c.clueTip || '<p class="muted" style="font-size:11px;margin:8px 0 0;line-height:1.7;">线索从「点人、点物、勘验特写」里来：查探地火井、金髓崖、老松钉、沉钟、残炉、水井、照心壁，或找相应的人说话（吴二、邋遢张、阿芷、老聂、阿湄、小满、半聋老头……）。找不到就去这几个地方多转转。</p>') + '</div>';
   // 右：研判 + 证据上槽 + 定计
   const optHtml = function(list, cur){
     return list.map(function(o){ return '<option value="' + o.v + '"' + (o.v === cur ? ' selected' : '') + '>' + o.t + '</option>'; }).join('');
@@ -88,8 +88,8 @@ function v13CasePageHtml(cid){
   r += '<div class="cb-step-t" style="margin-top:0;">第一步 · 立三格研判 <span>谁 · 图什么 · 手法（' + (jComplete ? '已立全 ✓' : '未立全') + '）</span></div>';
   r += '<div class="cb-grid3" style="margin-bottom:6px;">' +
     '<div><div class="cb-lbl">谁（主谋 / 得利者）</div><select class="sel" id="v13Who" style="font-size:12px;padding:5px;">' + optHtml(c.whoOpts, j.who) + '</select></div>' +
-    '<div><div class="cb-lbl">图什么（动机）</div><select class="sel" id="v13Want" style="font-size:12px;padding:5px;">' + optHtml(V13_CASE_WANT, j.want) + '</select></div>' +
-    '<div><div class="cb-lbl">用什么手段（手法）</div><select class="sel" id="v13How" style="font-size:12px;padding:5px;">' + optHtml(V13_CASE_HOW, j.how) + '</select></div>' +
+    '<div><div class="cb-lbl">图什么（动机）</div><select class="sel" id="v13Want" style="font-size:12px;padding:5px;">' + optHtml(c.wantOpts || V13_CASE_WANT, j.want) + '</select></div>' +
+    '<div><div class="cb-lbl">用什么手段（手法）</div><select class="sel" id="v13How" style="font-size:12px;padding:5px;">' + optHtml(c.howOpts || V13_CASE_HOW, j.how) + '</select></div>' +
     '</div>';
   r += '<div class="cb-step-t" style="margin-top:8px;">第二步 · 证据上槽 <span>每格选一条支持它的线索（已得线索 ' + found.length + ' 条）</span></div>';
   r += '<div class="cb-grid3" style="margin-bottom:4px;">' +
@@ -111,7 +111,7 @@ function v13CasePageHtml(cid){
 }
 function v13ClueListHtml(found, plain){
   let h = '<div class="cb-step-t" style="margin-top:0;">已录线索 <span>' + found.length + ' 条</span></div>';
-  if (!found.length) return h + '<p class="muted" style="margin:0;">卷宗还空着。先去案发地（' + (plain ? '' : '') + '）转一圈。</p>';
+  if (!found.length) return h + '<p class="muted" style="margin:0;">卷宗还空着。先去案发地转一圈——点人、点物、开勘验特写，线索自会入卷。</p>';
   h += '<div style="max-height:300px;overflow-y:auto;">';
   found.forEach(function(cl, i){
     const isMis = cl.slot === 'mis';
@@ -249,7 +249,7 @@ function v13CaseResultModal(cid, r, rw, head, body){
   html += '<p class="muted" style="margin:0 0 8px;">' + head + '</p>';
   html += '<div class="dark-box"><p style="font-size:13.5px;line-height:1.9;">' + body + '</p></div>';
   html += '<div class="dark-box" style="border-color:rgba(143,208,165,.5);"><p style="margin:0;line-height:1.85;font-size:12.5px;"><b>【内情复盘】</b>真凶是「' + cu.name + '」——' + cu.truthLine + '</p></div>';
-  html += '<div class="dark-box"><p style="margin:0;font-size:12.5px;line-height:1.85;">你立下的研判：谁「' + label(c.whoOpts, j.who) + '」／图什么「' + label(V13_CASE_WANT, j.want) + '」／手法「' + label(V13_CASE_HOW, j.how) + '」；计策「' + V13_STRAT_NAME[r.strat] + '」' + (r.best ? '（正合此案）' : '（非最佳计策）') + '。<br/>' +
+  html += '<div class="dark-box"><p style="margin:0;font-size:12.5px;line-height:1.85;">你立下的研判：谁「' + label(c.whoOpts, j.who) + '」／图什么「' + label(c.wantOpts || V13_CASE_WANT, j.want) + '」／手法「' + label(c.howOpts || V13_CASE_HOW, j.how) + '」；计策「' + V13_STRAT_NAME[r.strat] + '」' + (r.best ? '（正合此案）' : '（非最佳计策）') + '。<br/>' +
     '三格得分：谁 ' + (r.whoOk ? (r.evWho ? '对＋有证' : '对・无证') : '错') + '；图什么 ' + (r.wantOk ? (r.evWant ? '对＋有证' : '对・无证') : '错') + '；手法 ' + (r.howOk ? (r.evHow ? '对＋有证' : '对・无证') : '错') + '。</p></div>';
   if (rw){
     const lines = [];
