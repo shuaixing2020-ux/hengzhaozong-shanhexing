@@ -21,6 +21,8 @@ check('初始加载无运行时异常', c.errors.length === 0, c.errors);
 const evOpen = await c.evaluate('!!document.querySelector("[data-lgpick]")');
 if (evOpen) { await c.clickSelector('[data-lgpick]', 0); await sleep(400); }
 c.errors.length = 0;
+// v1.0 起同一个模板有 3 套内鬼：老用例按第 0 套（原内鬼）验回归
+await c.evaluate('window.__v10BaseCastOnly = true');
 const boot = await c.evaluate(`(() => {
   const s = __game.state; const x = __game.v09 || {};
   return { layer: s.layer, v09: Object.keys(x).length, err: window.__mlInitErr || null, errList: window.__errList || [] };
