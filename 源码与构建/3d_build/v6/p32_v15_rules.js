@@ -160,10 +160,15 @@ breakthroughCheck = function(){
     const need = v15GateNeed();
     if (need && chk){
       const cc = V13_CASES[need.cid], cs = v13EnsureState().cases[need.cid];
+      const grade = (cs && cs.grade) ? cs.grade : '';
       chk.gateCase = need.cid;
-      chk.caseSolved = !!(cs && cs.status === 'solved');
+      chk.caseGrade = grade;
+      // v1.7：大关只认「上吉」以上——中平只是勉强结案，算不得真过
+      chk.caseSolved = !!(cs && cs.status === 'solved' && (grade === 'shangshang' || grade === 'shangji'));
       if (!chk.caseSolved){
-        const why = '【大关 · 须先了结' + cc.no + '「' + cc.title + '」】' + need.txt + '不是单靠资粮堆得出来的：这桩案子不了，道基上那道关口就不算真过（卷宗 → ' + cc.no + '）。';
+        const zhong = !!(cs && cs.status === 'solved' && grade === 'zhongping');
+        const why = '【大关 · 须先以「上吉」以上了结' + cc.no + '「' + cc.title + '」】' + need.txt + '不是单靠资粮堆得出来的：这桩案子不以「上吉」以上了结，道基上那道关口就不算真过（卷宗 → ' + cc.no + '）。'
+          + (zhong ? '你上回只结了「中平」——回卷宗「重新立案 · 换一套真相（+3 日）」，办成「上吉」以上再来冲关。' : '');
         if (chk.ok){ chk.ok = false; chk.reason = why; }
         else chk.reason = why + ' ' + (chk.reason || '');
       }

@@ -2,7 +2,10 @@ import os, subprocess, re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(os.path.dirname(BASE))
-OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_v1.6.html"))
+VER = "v1.7"
+OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_%s.html" % VER))
+# 试玩版：同一份代码，构建时剔除 window.__game 调试接口（autoPlan 等整组消失）
+TRIAL_OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_%s_试玩版.html" % VER))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 head = open(os.path.join(BASE, "shell_head.html"), encoding="utf-8").read()
@@ -53,6 +56,7 @@ parts = [
     "p32_v15_rules.js",
     "p33_v15_ui.js",
     "p34_v16_render.js",
+    "p35_v17_rules.js",
     "p6_ui.js",
 ]
 parts_content = {p: open(os.path.join(BASE, p), encoding="utf-8").read() for p in parts}
@@ -77,17 +81,42 @@ if r.returncode != 0:
     raise SystemExit(1)
 
 body_end = "</body>\n</html>"
-if "</body>" in app_js:
-    app_part, _ = app_js.split("</script>", 1)
-    html = head + app_part + "</script>\n" + body_end
-else:
-    html = head + app_js + "</script>\n" + body_end
-assert "/*__THREE_LIB__*/" not in html
-assert html.count("<script>") == 2 and html.count("</script>") == 2 and "</body>" in html, (html.count("<script>"), html.count("</script>"))
-if "<head>" in html:
-    html = html.replace("<head>", "<head><script>window.addEventListener('error',function(e){(window.__errList=window.__errList||[]).push(String(e.message)+' @ line '+e.lineno+':'+e.colno);});</script>", 1)
-elif "<meta" in html:
-    i0 = html.index("<meta")
-    html = html[:i0] + "<script>window.addEventListener('error',function(e){(window.__errList=window.__errList||[]).push(String(e.message)+' @ line '+e.lineno+':'+e.colno);});</script>" + html[i0:]
-open(OUT, "w", encoding="utf-8").write(html)
-print("BUILT OK ->", OUT, "size =", len(html.encode("utf-8")))
+ERR_HOOK = "<script>window.addEventListener('error',function(e){(window.__errList=window.__errList||[]).push(String(e.message)+' @ line '+e.lineno+':'+e.colno);});</script>"
+
+
+def write_html(js_text, out_path):
+    if "</body>" in js_text:
+        app_part, _ = js_text.split("</script>", 1)
+        html = head + app_part + "</script>\n" + body_end
+    else:
+        html = head + js_text + "</script>\n" + body_end
+    assert "/*__THREE_LIB__*/" not in html
+    assert html.count("<script>") == 2 and html.count("</script>") == 2 and "</body>" in html, (html.count("<script>"), html.count("</script>"))
+    if "<head>" in html:
+        html = html.replace("<head>", "<head>" + ERR_HOOK, 1)
+    elif "<meta" in html:
+        i0 = html.index("<meta")
+        html = html[:i0] + ERR_HOOK + html[i0:]
+    open(out_path, "w", encoding="utf-8").write(html)
+    return len(html.encode("utf-8"))
+
+
+size = write_html(app_js, OUT)
+print("BUILT OK ->", OUT, "size =", size)
+
+# ---- 试玩版：剔除 __game 调试接口 ----
+# p6_ui.js 末尾唯一一处 `window.__game = { ... }`，改成块内私有变量（不挂到 window）。
+# 所有模块里的 `if (window.__game) { window.__game.vxx = ... }` 随之整段跳过：autoPlan / setTruth / addAllClues / renderOpt 等一律不存在。
+assert parts_content["p6_ui.js"].count("window.__game = {") == 1
+trial_js = app_js.replace("window.__game = {", "var __hczTrialNoDebug = {", 1)
+assert "window.__game" not in trial_js.split("var __hczTrialNoDebug = {")[1], "trial build still assigns window.__game"
+assert "window.__game" in trial_js  # 模块里的 `if (window.__game)` 判空还在（只是永远为假）
+# 语法检查
+open("/tmp/v17_trial_check.js", "w", encoding="utf-8").write(trial_js.rsplit("</script>", 1)[0] if "</script>" in trial_js else trial_js)
+r2 = subprocess.run(["node", "--check", "/tmp/v17_trial_check.js"], capture_output=True, text=True)
+if r2.returncode != 0:
+    print("TRIAL JS SYNTAX ERROR!")
+    print(r2.stderr)
+    raise SystemExit(1)
+size2 = write_html(trial_js, TRIAL_OUT)
+print("BROKE OK ->", TRIAL_OUT, "size =", size2)

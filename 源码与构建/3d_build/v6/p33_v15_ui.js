@@ -14,8 +14,8 @@ function v15PlanUiHtml(c, j){
     const parts = V15_PLAN_PARTS[sl.k] || [], cur = jp[sl.k] || '';
     let opts = '<option value="">— 未排 —</option>';
     parts.forEach(function(p){
-      const ok = v15PartUnlocked(p);
-      opts += '<option value="' + p.k + '"' + (p.k === cur ? ' selected' : '') + (ok ? '' : ' disabled') + '>' + p.name + (ok ? '' : ' 🔒 ' + v15UnlockText(p.unlock)) + '</option>';
+      const ok = v15PartUnlocked(p, c.id);
+      opts += '<option value="' + p.k + '"' + (p.k === cur ? ' selected' : '') + (ok ? '' : ' disabled') + '>' + p.name + (ok ? '' : ' 🔒 ' + v15UnlockText(p.unlock, p, c.id)) + '</option>';
     });
     h += '<div><div class="cb-lbl">' + sl.name + ' · ' + sl.hint + '</div><select class="sel" id="v15' + capK(sl.k) + '" style="font-size:11.5px;padding:5px;">' + opts + '</select></div>';
   });
@@ -28,7 +28,7 @@ function v15PlanUiHtml(c, j){
     if (p) descs.push('<b style="color:#f0cd7d;">' + sl.name + '</b>「' + p.name + '」——' + p.d);
   });
   if (descs.length) h += '<p class="muted" style="margin:3px 0 0;font-size:11px;line-height:1.7;">' + descs.join('<br/>') + '</p>';
-  h += '<p class="muted" style="margin:4px 0 0;font-size:11px;line-height:1.7;">自拼计策三格：<b>诱饵</b>（拿什么钓）→ <b>放给谁</b>（饵送到谁手里）→ <b>时机</b>（何时收网）。三格全对才算「正合此案」；对两格最高「上吉」；只对一格最高「中平」。带 🔒 的零件须在局谱里练到对应火候（局谱看破机缘或主案手法，识得 / 熟稔 / 通透）。</p>';
+  h += '<p class="muted" style="margin:4px 0 0;font-size:11px;line-height:1.7;">自拼计策三格：<b>诱饵</b>（拿什么钓）→ <b>放给谁</b>（饵送到谁手里）→ <b>时机</b>（何时收网）。三格全对才算「正合此案」；对两格最高「上吉」；只对一格最高「中平」。零件两条解锁路：<b>① 本案已录得线索</b> → 本案用得上的零件直接可用；<b>② 局谱火候</b>只解锁跨案通用零件（假执法符 / 执法堂当值 / 午时，任何一案都能当零件使）。带 🔒 的写明缺哪一条。</p>';
   h += '<div style="text-align:right;margin:6px 0 2px;"><button class="btn sm gold" data-v15submit="1">呈案 · 按此计行事</button></div>';
   return h;
 }

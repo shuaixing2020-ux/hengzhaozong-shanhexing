@@ -1,0 +1,741 @@
+{
+ "when": "2026-12-31T08:31:28.428Z",
+ "passed": 24,
+ "total": 24,
+ "results": [
+  {
+   "name": "v1.7 调试版加载无运行时异常",
+   "ok": true,
+   "info": [
+    [],
+    "[]"
+   ]
+  },
+  {
+   "name": "v1.7 模块挂载：__game.v17 接口齐全（ledger / inCaseParts / commonParts / clearAll …），调试版仍带 autoPlan",
+   "ok": true,
+   "info": []
+  },
+  {
+   "name": "跨案通用零件 = 假执法符 b_warrant / 执法堂当值 t_gate / 午时 m_noon（只这 3 件靠局谱解锁）",
+   "ok": true,
+   "info": "b_warrant,t_gate,m_noon"
+  },
+  {
+   "name": "本案零件池：地火返潮 3 套真相正解并集 = 诱饵 3 / 放给谁 3 / 时机 3；照心壁 诱饵 3（clue/seal/herb）/ 放给谁 3 / 时机 3",
+   "ok": true,
+   "info": {
+    "hc": {
+     "bait": [
+      "b_array",
+      "b_herb",
+      "b_seal"
+     ],
+     "tgt": [
+      "t_self",
+      "t_victim",
+      "t_mate"
+     ],
+     "tim": [
+      "m_night",
+      "m_before",
+      "m_after"
+     ]
+    },
+    "zx": {
+     "bait": [
+      "b_clue",
+      "b_seal",
+      "b_herb"
+     ],
+     "tgt": [
+      "t_self",
+      "t_mate",
+      "t_victim"
+     ],
+     "tim": [
+      "m_night",
+      "m_after",
+      "m_handover"
+     ]
+    }
+   }
+  },
+  {
+   "name": "读档保留指错次数：存档(干净) → 指错1次(wrong=1/attempts=1) → 读档 → wrong=1、attempts=1（存档里原本是 0）",
+   "ok": true,
+   "info": {
+    "afterWrong": {
+     "wrong": 1,
+     "att": 1,
+     "status": "open",
+     "money": 0,
+     "led": {
+      "attempts": 1,
+      "wrongCount": 1,
+      "voided": false,
+      "solvedGrade": "",
+      "solvedTruth": "",
+      "wrongIds": []
+     }
+    },
+    "afterLoad": {
+     "okLoad": true,
+     "wrong": 1,
+     "att": 1,
+     "status": "open",
+     "grade": "",
+     "money": 0,
+     "ju": 0
+    },
+    "afterRight": {
+     "grade": "shangshang",
+     "status": "solved",
+     "att": 2,
+     "wrong": 1,
+     "money": 24,
+     "ju": 16,
+     "prog": 13,
+     "led": {
+      "attempts": 2,
+      "wrongCount": 1,
+      "voided": false,
+      "solvedGrade": "shangshang",
+      "solvedTruth": "huo",
+      "wrongIds": []
+     }
+    }
+   }
+  },
+  {
+   "name": "存读档重试不得获利：读档后再答对 → 只按「第 2 次呈案 0.6 折 × 上上 1.2」= 0.72 折（局源 16 / 灵钱 24 / 进度 13），远少于一次答对（26 / 41 / 21.6）",
+   "ok": true,
+   "info": {
+    "grade": "shangshang",
+    "status": "solved",
+    "att": 2,
+    "wrong": 1,
+    "money": 24,
+    "ju": 16,
+    "prog": 13,
+    "led": {
+     "attempts": 2,
+     "wrongCount": 1,
+     "voided": false,
+     "solvedGrade": "shangshang",
+     "solvedTruth": "huo",
+     "wrongIds": []
+    }
+   }
+  },
+  {
+   "name": "读档逃不掉作废：指错1次 → 读档(wrong=1) → 再指错另一个人 → wrong=2、status=void（弹窗写作废）；再读干净存档仍是 void",
+   "ok": true,
+   "info": {
+    "w1": {
+     "wrong": 1,
+     "status": "open"
+    },
+    "l1": {
+     "wrong": 1,
+     "status": "open"
+    },
+    "w2": {
+     "wrong": 2,
+     "status": "void",
+     "voidTxt": true,
+     "led": {
+      "attempts": 2,
+      "wrongCount": 2,
+      "voided": true,
+      "solvedGrade": "",
+      "solvedTruth": "",
+      "wrongIds": []
+     }
+    },
+    "l2": {
+     "status": "void",
+     "grade": "void",
+     "wrong": 2
+    },
+    "wrongs": [
+     "banlong",
+     "xiaoman",
+     "hantieyi"
+    ]
+   }
+  },
+  {
+   "name": "已结档回读不得重复领奖：上上（局源 26 / 灵钱 41 / 进度 21.6）→ 读结案前存档 → 案照记录记「已结·上上」、奖励回到存档前；再呈案局源/灵钱/进度一分不增",
+   "ok": true,
+   "info": {
+    "first": {
+     "grade": "shangshang",
+     "ju": 26,
+     "money": 41,
+     "prog": 21.6
+    },
+    "afterLoad": {
+     "status": "solved",
+     "grade": "shangshang",
+     "truth": "huo",
+     "ju": 0,
+     "money": 0,
+     "prog": 0,
+     "led": {
+      "attempts": 1,
+      "wrongCount": 0,
+      "voided": false,
+      "solvedGrade": "shangshang",
+      "solvedTruth": "huo",
+      "wrongIds": []
+     }
+    },
+    "again": {
+     "ju": 0,
+     "money": 0,
+     "prog": 0,
+     "status": "solved"
+    }
+   }
+  },
+  {
+   "name": "零证据蒙对：主案一不上证据、猜中主谋 → 「中平」结案（status=solved/grade=zhongping）",
+   "ok": true,
+   "info": {
+    "grade": "zhongping",
+    "status": "solved"
+   }
+  },
+  {
+   "name": "大关只认「上吉」以上：练气圆满 + 主案一仅「中平」→ breakthroughCheck.ok=false、caseSolved=false、caseGrade=zhongping，理由写明「须先以「上吉」以上了结主案一」+「中平」可重新立案",
+   "ok": true,
+   "info": {
+    "ok": false,
+    "caseSolved": false,
+    "caseGrade": "zhongping",
+    "txt": "【大关 · 须先以「上吉」以上了结主案一「断魂涧三阴草案」】练气圆满 → 筑基不是单靠资粮堆得出来的：这桩案子不以「上吉」以上了结，道基上那道关口就不算真过（卷宗 → 主案一）。你上回只结了「中平」——回卷宗「重新立案 · 换一套真相（+3 日）」，办成「上吉」以上再来冲关。 冲击筑基需先备护脉之物：服「清心护脉丹 / 凝魄护心丹」或随身带丹护心（坊市百草堂或自炼可得）。",
+    "hasWhy": true,
+    "hasZhong": true
+   }
+  },
+  {
+   "name": "改判「上吉」后：caseSolved=true，不再报「须先以「上吉」以上了结」",
+   "ok": true,
+   "info": {
+    "ok": false,
+    "caseSolved": true,
+    "stillBlocked": false,
+    "reason": "冲击筑基需先备护脉之物：服「清心护脉丹 / 凝魄护心丹」或随身带丹护心（坊市百草堂或自炼可得）。"
+   }
+  },
+  {
+   "name": "中平已结的卷宗页：「中平」只算勉强结案的提示 + 「重开此案 · 换一套真相（+3 日）」按钮可见",
+   "ok": true,
+   "info": {
+    "grade": "zhongping",
+    "status": "solved",
+    "hasBtn": true,
+    "tip": true,
+    "truth": "huo",
+    "day": 0,
+    "led": {
+     "attempts": 1,
+     "wrongCount": 0,
+     "voided": false,
+     "solvedGrade": "zhongping",
+     "solvedTruth": "huo",
+     "wrongIds": []
+    }
+   }
+  },
+  {
+   "name": "点「重新立案」：+3 日、换了一套真相（≠huo）、案子重开（attempts=0/wrong=0）、该案呈案记录清空",
+   "ok": true,
+   "info": {
+    "status": "open",
+    "grade": "",
+    "attempts": 0,
+    "wrong": 0,
+    "truth": "xiaoman",
+    "day": 3,
+    "led": null
+   }
+  },
+  {
+   "name": "零局谱 + 零线索：本案零件全锁（b_array/b_herb/b_seal 均 false），只有天生无锁的 t_self / m_night 可用",
+   "ok": true,
+   "info": {
+    "credit": 0,
+    "b_array": false,
+    "b_herb": false,
+    "b_seal": false,
+    "t_self": true,
+    "m_night": true,
+    "b_warrant": false,
+    "t_gate": false,
+    "m_noon": false
+   }
+  },
+  {
+   "name": "本案录得线索（7 条实在线索）→ 本案零件直接解锁：b_array / b_herb / b_seal / t_victim / t_mate / m_before / m_after 全 true；通用件 b_warrant / t_gate / m_noon 仍 false",
+   "ok": true,
+   "info": {
+    "credit": 6,
+    "b_array": true,
+    "b_herb": true,
+    "b_seal": true,
+    "t_victim": true,
+    "t_mate": true,
+    "m_before": true,
+    "m_after": true,
+    "b_warrant": false,
+    "t_gate": false,
+    "m_noon": false
+   }
+  },
+  {
+   "name": "按案分池：照心壁录得线索 → 属照心壁池的 b_herb / b_seal 解锁，不属于它的 b_array 不解锁（无局谱时）",
+   "ok": true,
+   "info": {
+    "credit": 6,
+    "b_array": false,
+    "b_herb": true,
+    "b_seal": true,
+    "b_warrant": false
+   }
+  },
+  {
+   "name": "局谱只解锁跨案通用零件：array 识得(1) → m_noon 解锁；熟稔(2)·any tier2 → b_warrant / t_gate 解锁（此前 tier1 时仍锁）",
+   "ok": true,
+   "info": {
+    "j1": {
+     "tier": 1,
+     "m_noon": true,
+     "b_warrant": false,
+     "t_gate": false
+    },
+    "j2": {
+     "tier": 2,
+     "any": 2,
+     "m_noon": true,
+     "b_warrant": true,
+     "t_gate": true,
+     "b_array": true
+    }
+   }
+  },
+  {
+   "name": "UI：零线索时 b_array 选项 disabled 且带 🔒「须本案录得线索，或须局谱…」；录得线索后 b_array 可选、b_warrant 仍锁（带 🔒）；说明文案写明两条解锁路",
+   "ok": true,
+   "info": {
+    "ui0": {
+     "dis": true,
+     "txt": "摆一角假阵纹 🔒 须本案录得线索，或须局谱「阵局圈套」识得"
+    },
+    "ui1": {
+     "dis": false,
+     "txt": "摆一角假阵纹",
+     "wDis": true,
+     "wTxt": "递一道假执法符 🔒 须局谱任一手法「熟稔」",
+     "hint": true
+    }
+   }
+  },
+  {
+   "name": "零局谱时六套真相都能拿上吉：2 案 × 3 套真相，无任何局谱（jupAnyTier=0）、三格正解零件全可选 → 三格全对 + 三槽证据 → 6/6 上上、局源与进度都进账",
+   "ok": true,
+   "info": [
+    {
+     "cid": "huichao",
+     "cu": "huo",
+     "parts": "b_array/t_self/m_night",
+     "unlocked": true,
+     "zeroJup": true,
+     "att": 1,
+     "grade": "shangshang",
+     "status": "solved",
+     "ju": 26,
+     "prog": 21.6
+    },
+    {
+     "cid": "huichao",
+     "cu": "banlong",
+     "parts": "b_herb/t_victim/m_before",
+     "unlocked": true,
+     "zeroJup": true,
+     "att": 1,
+     "grade": "shangshang",
+     "status": "solved",
+     "ju": 26,
+     "prog": 21.6
+    },
+    {
+     "cid": "huichao",
+     "cu": "xiaoman",
+     "parts": "b_seal/t_mate/m_after",
+     "unlocked": true,
+     "zeroJup": true,
+     "att": 1,
+     "grade": "shangshang",
+     "status": "solved",
+     "ju": 26,
+     "prog": 21.6
+    },
+    {
+     "cid": "zhaoxin",
+     "cu": "liu",
+     "parts": "b_clue/t_self/m_night",
+     "unlocked": true,
+     "zeroJup": true,
+     "att": 1,
+     "grade": "shangshang",
+     "status": "solved",
+     "ju": 31,
+     "prog": 26.4
+    },
+    {
+     "cid": "zhaoxin",
+     "cu": "wuer",
+     "parts": "b_seal/t_mate/m_after",
+     "unlocked": true,
+     "zeroJup": true,
+     "att": 1,
+     "grade": "shangshang",
+     "status": "solved",
+     "ju": 31,
+     "prog": 26.4
+    },
+    {
+     "cid": "zhaoxin",
+     "cu": "amei",
+     "parts": "b_herb/t_victim/m_handover",
+     "unlocked": true,
+     "zeroJup": true,
+     "att": 1,
+     "grade": "shangshang",
+     "status": "solved",
+     "ju": 31,
+     "prog": 26.4
+    }
+   ]
+  },
+  {
+   "name": "大关三关齐验：三桩主案「中平」都不放行（caseSolved=false、caseGrade=zhongping、提示中平可重新立案）；改「上吉」后 caseSolved=true 且不再拦",
+   "ok": true,
+   "info": [
+    {
+     "cid": "duanhun",
+     "zhongOk": false,
+     "zhongSolved": false,
+     "zhongGrade": "zhongping",
+     "zhongTxt": true,
+     "jiOk": true,
+     "jiBlocked": false
+    },
+    {
+     "cid": "huichao",
+     "zhongOk": false,
+     "zhongSolved": false,
+     "zhongGrade": "zhongping",
+     "zhongTxt": true,
+     "jiOk": true,
+     "jiBlocked": false
+    },
+    {
+     "cid": "zhaoxin",
+     "zhongOk": false,
+     "zhongSolved": false,
+     "zhongGrade": "zhongping",
+     "zhongTxt": true,
+     "jiOk": true,
+     "jiBlocked": false
+    }
+   ]
+  },
+  {
+   "name": "调试版（验收用）：window.__game 存在，__game.v15.autoPlan 可调用",
+   "ok": true,
+   "info": "object/function"
+  },
+  {
+   "name": "试玩版构建时剔除 __game：window.__game === undefined（autoPlan / setTruth / addAllClues / renderOpt 整组不存在），页面照常载入无异常",
+   "ok": true,
+   "info": {
+    "trial": {
+     "g": "undefined",
+     "auto": "undefined",
+     "setTruthGlobal": "undefined",
+     "errs": [],
+     "mlErr": "",
+     "pick": true,
+     "txtLen": 580,
+     "hasTitle": true
+    },
+    "errors": []
+   }
+  },
+  {
+   "name": "试玩版点语言进入后仍无异常：canvas 在、界面文字在、__game 依旧 undefined",
+   "ok": true,
+   "info": {
+    "errs": 0,
+    "txtLen": 597,
+    "g": "undefined",
+    "hasScene": true,
+    "body": "行程与路线导航 按 3 开关 当前所在：宗门山门（衡照宗外门 · 长石阶与山门台"
+   }
+  },
+  {
+   "name": "全程无运行时异常（console errors = 0）",
+   "ok": true,
+   "info": []
+  }
+ ],
+ "six": [
+  {
+   "cid": "huichao",
+   "cu": "huo",
+   "parts": "b_array/t_self/m_night",
+   "unlocked": true,
+   "zeroJup": true,
+   "att": 1,
+   "grade": "shangshang",
+   "status": "solved",
+   "ju": 26,
+   "prog": 21.6
+  },
+  {
+   "cid": "huichao",
+   "cu": "banlong",
+   "parts": "b_herb/t_victim/m_before",
+   "unlocked": true,
+   "zeroJup": true,
+   "att": 1,
+   "grade": "shangshang",
+   "status": "solved",
+   "ju": 26,
+   "prog": 21.6
+  },
+  {
+   "cid": "huichao",
+   "cu": "xiaoman",
+   "parts": "b_seal/t_mate/m_after",
+   "unlocked": true,
+   "zeroJup": true,
+   "att": 1,
+   "grade": "shangshang",
+   "status": "solved",
+   "ju": 26,
+   "prog": 21.6
+  },
+  {
+   "cid": "zhaoxin",
+   "cu": "liu",
+   "parts": "b_clue/t_self/m_night",
+   "unlocked": true,
+   "zeroJup": true,
+   "att": 1,
+   "grade": "shangshang",
+   "status": "solved",
+   "ju": 31,
+   "prog": 26.4
+  },
+  {
+   "cid": "zhaoxin",
+   "cu": "wuer",
+   "parts": "b_seal/t_mate/m_after",
+   "unlocked": true,
+   "zeroJup": true,
+   "att": 1,
+   "grade": "shangshang",
+   "status": "solved",
+   "ju": 31,
+   "prog": 26.4
+  },
+  {
+   "cid": "zhaoxin",
+   "cu": "amei",
+   "parts": "b_herb/t_victim/m_handover",
+   "unlocked": true,
+   "zeroJup": true,
+   "att": 1,
+   "grade": "shangshang",
+   "status": "solved",
+   "ju": 31,
+   "prog": 26.4
+  }
+ ],
+ "ld1": {
+  "afterWrong": {
+   "wrong": 1,
+   "att": 1,
+   "status": "open",
+   "money": 0,
+   "led": {
+    "attempts": 1,
+    "wrongCount": 1,
+    "voided": false,
+    "solvedGrade": "",
+    "solvedTruth": "",
+    "wrongIds": []
+   }
+  },
+  "afterLoad": {
+   "okLoad": true,
+   "wrong": 1,
+   "att": 1,
+   "status": "open",
+   "grade": "",
+   "money": 0,
+   "ju": 0
+  },
+  "afterRight": {
+   "grade": "shangshang",
+   "status": "solved",
+   "att": 2,
+   "wrong": 1,
+   "money": 24,
+   "ju": 16,
+   "prog": 13,
+   "led": {
+    "attempts": 2,
+    "wrongCount": 1,
+    "voided": false,
+    "solvedGrade": "shangshang",
+    "solvedTruth": "huo",
+    "wrongIds": []
+   }
+  }
+ },
+ "ld2": {
+  "w1": {
+   "wrong": 1,
+   "status": "open"
+  },
+  "l1": {
+   "wrong": 1,
+   "status": "open"
+  },
+  "w2": {
+   "wrong": 2,
+   "status": "void",
+   "voidTxt": true,
+   "led": {
+    "attempts": 2,
+    "wrongCount": 2,
+    "voided": true,
+    "solvedGrade": "",
+    "solvedTruth": "",
+    "wrongIds": []
+   }
+  },
+  "l2": {
+   "status": "void",
+   "grade": "void",
+   "wrong": 2
+  },
+  "wrongs": [
+   "banlong",
+   "xiaoman",
+   "hantieyi"
+  ]
+ },
+ "ld3": {
+  "first": {
+   "grade": "shangshang",
+   "ju": 26,
+   "money": 41,
+   "prog": 21.6
+  },
+  "afterLoad": {
+   "status": "solved",
+   "grade": "shangshang",
+   "truth": "huo",
+   "ju": 0,
+   "money": 0,
+   "prog": 0,
+   "led": {
+    "attempts": 1,
+    "wrongCount": 0,
+    "voided": false,
+    "solvedGrade": "shangshang",
+    "solvedTruth": "huo",
+    "wrongIds": []
+   }
+  },
+  "again": {
+   "ju": 0,
+   "money": 0,
+   "prog": 0,
+   "status": "solved"
+  }
+ },
+ "gate1": {
+  "sub": {
+   "grade": "zhongping",
+   "status": "solved"
+  },
+  "c1": {
+   "ok": false,
+   "caseSolved": false,
+   "caseGrade": "zhongping",
+   "txt": "【大关 · 须先以「上吉」以上了结主案一「断魂涧三阴草案」】练气圆满 → 筑基不是单靠资粮堆得出来的：这桩案子不以「上吉」以上了结，道基上那道关口就不算真过（卷宗 → 主案一）。你上回只结了「中平」——回卷宗「重新立案 · 换一套真相（+3 日）」，办成「上吉」以上再来冲关。 冲击筑基需先备护脉之物：服「清心护脉丹 / 凝魄护心丹」或随身带丹护心（坊市百草堂或自炼可得）。",
+   "hasWhy": true,
+   "hasZhong": true
+  },
+  "c2": {
+   "ok": false,
+   "caseSolved": true,
+   "stillBlocked": false,
+   "reason": "冲击筑基需先备护脉之物：服「清心护脉丹 / 凝魄护心丹」或随身带丹护心（坊市百草堂或自炼可得）。"
+  }
+ },
+ "pt1": {
+  "zero": {
+   "credit": 0,
+   "b_array": false,
+   "b_herb": false,
+   "b_seal": false,
+   "t_self": true,
+   "m_night": true,
+   "b_warrant": false,
+   "t_gate": false,
+   "m_noon": false
+  },
+  "clued": {
+   "credit": 6,
+   "b_array": true,
+   "b_herb": true,
+   "b_seal": true,
+   "t_victim": true,
+   "t_mate": true,
+   "m_before": true,
+   "m_after": true,
+   "b_warrant": false,
+   "t_gate": false,
+   "m_noon": false
+  },
+  "zx": {
+   "credit": 6,
+   "b_array": false,
+   "b_herb": true,
+   "b_seal": true,
+   "b_warrant": false
+  },
+  "j1": {
+   "tier": 1,
+   "m_noon": true,
+   "b_warrant": false,
+   "t_gate": false
+  },
+  "j2": {
+   "tier": 2,
+   "any": 2,
+   "m_noon": true,
+   "b_warrant": true,
+   "t_gate": true,
+   "b_array": true
+  }
+ }
+}

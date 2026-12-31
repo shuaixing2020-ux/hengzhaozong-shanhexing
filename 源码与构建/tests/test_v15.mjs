@@ -140,8 +140,9 @@ const planUi = await c.evaluate(`(() => {
 })()`);
 await sleep(150); await c.shot(OUTDIR + '/03_v15_自拼计策_三格与锁定零件.png');
 check('照心壁卷宗第三步变为自拼计策三格（诱饵/放给谁/时机 各 5 件，旧三计按钮消失）', planUi.baits.length === 6 && planUi.tgts.length === 6 && planUi.tims.length === 6 && planUi.sub === 1 && planUi.legacyBtn === 0 && planUi.txt, { sub: planUi.sub, legacy: planUi.legacyBtn });
-check('零件随局谱解锁：初始局谱 0 层 → b_array / b_herb / b_seal / t_mate / t_gate / b_warrant 全部锁住并写明「🔒 须局谱…」',
-  planUi.baits.find(o => o.v === 'b_clue').dis === false && planUi.baits.find(o => o.v === 'b_array').dis === true && planUi.baits.find(o => o.v === 'b_herb').dis === true && planUi.baits.find(o => o.v === 'b_warrant').dis === true && planUi.baits.find(o => o.v === 'b_warrant').t.indexOf('🔒 须局谱') >= 0 && planUi.tgts.find(o => o.v === 't_self').dis === false && planUi.tgts.find(o => o.v === 't_gate').dis === true && planUi.tims.find(o => o.v === 'm_night').dis === false, planUi.baits.map(o => o.v + (o.dis ? '🔒' : '')));
+// v1.7 改口径：照心壁已录得线索 → 本案池零件（b_clue/b_seal/b_herb · t_self/t_victim/t_mate · m_night/m_after/m_handover）直接解锁；别案件 b_array 与跨案通用件 b_warrant / t_gate / m_noon 仍锁（带 🔒 须局谱…）
+check('v1.7 零件解锁（照心壁）：已录得线索 → 本案池零件直接解锁；别案件 b_array 与跨案通用件 b_warrant / t_gate / m_noon 仍锁并写明「🔒 须局谱…」',
+  planUi.baits.find(o => o.v === 'b_clue').dis === false && planUi.baits.find(o => o.v === 'b_seal').dis === false && planUi.baits.find(o => o.v === 'b_herb').dis === false && planUi.baits.find(o => o.v === 'b_array').dis === true && planUi.baits.find(o => o.v === 'b_array').t.indexOf('🔒 须局谱') >= 0 && planUi.baits.find(o => o.v === 'b_warrant').dis === true && planUi.baits.find(o => o.v === 'b_warrant').t.indexOf('🔒 须局谱') >= 0 && planUi.tgts.find(o => o.v === 't_self').dis === false && planUi.tgts.find(o => o.v === 't_mate').dis === false && planUi.tgts.find(o => o.v === 't_gate').dis === true && planUi.tims.find(o => o.v === 'm_night').dis === false && planUi.tims.find(o => o.v === 'm_handover').dis === false && planUi.tims.find(o => o.v === 'm_noon').dis === true, planUi.baits.map(o => o.v + (o.dis ? '🔒' : '')));
 
 // 4.2 未排好三格点呈案 → 只提示、不提交
 const beforeW = await c.evaluate(`({ ju: __game.state.cult.ju || 0, m: __game.state.money, p: __game.state.cult.layerProgress || 0 })`);
@@ -378,13 +379,13 @@ const gateT = await c.evaluate(`(() => {
     v.cases[x.cid].status = 'open';
     const a = g.breakthroughCheck();
     const need = g.v15.gateNeed() || {};
-    v.cases[x.cid].status = 'solved';
+    v.cases[x.cid].status = 'solved'; v.cases[x.cid].grade = 'shangji'; // v1.7：大关只认「上吉」以上
     const b = g.breakthroughCheck();
-    out.push({ cid: x.cid, needCid: need.cid, before: a.ok, reason: String(a.reason || '').slice(0, 70), hasTxt: String(a.reason || '').indexOf('须先了结') >= 0 && String(a.reason || '').indexOf(x.name) >= 0, gateCase: a.gateCase, caseSolved: a.caseSolved, afterSolved: b.caseSolved, afterStillBlocked: String(b.reason || '').indexOf('须先了结') >= 0 });
+    out.push({ cid: x.cid, needCid: need.cid, before: a.ok, reason: String(a.reason || '').slice(0, 70), hasTxt: String(a.reason || '').indexOf('须先以「上吉」以上了结') >= 0 && String(a.reason || '').indexOf(x.name) >= 0, gateCase: a.gateCase, caseSolved: a.caseSolved, afterSolved: b.caseSolved, afterStillBlocked: String(b.reason || '').indexOf('须先以「上吉」以上了结') >= 0 });
   });
   return out;
 })()`);
-check('大关绑案（三关齐验）：指定主案未结 → breakthroughCheck.ok=false 且 reason 含「须先了结主案X「…」」；了结后该闸放开（caseSolved=true、不再报须先了结）',
+check('大关绑案（三关齐验）：指定主案未结 → breakthroughCheck.ok=false 且 reason 含「须先以「上吉」以上了结主案X「…」」；以「上吉」了结后该闸放开（caseSolved=true、不再报须先…）',
   gateT.every(x => x.needCid === x.cid && x.before === false && x.hasTxt && x.gateCase === x.cid && x.caseSolved === false && x.afterSolved === true && x.afterStillBlocked === false), gateT);
 
 // 真实 UI：筑基圆满未了结地火返潮 → 点「冲关破境」被拦（toast 写明须先了结主案二），境界不动
@@ -398,12 +399,12 @@ await c.evaluate(`(() => {
 })()`); await sleep(450);
 await c.clickSelector('#btnDoBreak'); await sleep(350);
 const gateClick = await c.evaluate(`(() => { const tb = document.getElementById('toastBox'); return { toast: tb ? tb.innerText.slice(0, 120) : '', realm: __game.state.realmIdx, layer: __game.state.layer }; })()`);
-check('真实点击：筑基圆满 · 地火返潮未结（作废也算未结）→ 点冲关只弹「须先了结主案二」提示，境界不动', gateClick.toast.indexOf('须先了结主案二') >= 0 && gateClick.realm === 1 && gateClick.layer === 4, gateClick);
+check('真实点击：筑基圆满 · 地火返潮未结（作废也算未结）→ 点冲关只弹「须先以「上吉」以上了结主案二」提示，境界不动', gateClick.toast.indexOf('须先以「上吉」以上了结主案二') >= 0 && gateClick.realm === 1 && gateClick.layer === 4, gateClick);
 await sleep(200); await c.shot(OUTDIR + '/12_v15_大关绑案_须先了结主案二.png');
-await c.evaluate(`(() => { const g = __game, v = g.v13.ensure(); v.cases.huichao.status = 'solved'; g.state.buffs.qingxin = 1; g.closeModal(true); g.openCultModal('xiulian'); })()`); await sleep(450);
+await c.evaluate(`(() => { const g = __game, v = g.v13.ensure(); v.cases.huichao.status = 'solved'; v.cases.huichao.grade = 'shangji'; g.state.buffs.qingxin = 1; g.closeModal(true); g.openCultModal('xiulian'); })()`); await sleep(450);
 await c.clickSelector('#btnDoBreak'); await sleep(500);
 const gatePass = await c.evaluate(`({ realm: __game.state.realmIdx, layer: __game.state.layer, txt: document.getElementById('modalBox').innerText.slice(0, 60).replace(/\\n/g, ' ') })`);
-check('了结主案二后再点冲关 → 正常突破到紫府初期（境界 2、层 1）', gatePass.realm === 2 && gatePass.layer === 1, gatePass);
+check('以「上吉」了结主案二后再点冲关 → 正常突破到紫府初期（境界 2、层 1）', gatePass.realm === 2 && gatePass.layer === 1, gatePass);
 await tidy();
 
 // ============ 9. 结丹大劫：题目从账本出 + 选项乱序 ============
@@ -572,4 +573,5 @@ check('全流程无运行时异常（console errors = 0）', c.errors.length ===
 const passed = results.filter(r => r.ok).length;
 console.log('\nPASS ' + passed + ' / ' + results.length);
 try { fs.writeFileSync(OUTDIR + '/test_v15_result.json', JSON.stringify({ when: new Date().toISOString(), passed, total: results.length, results }, null, 1)); } catch (e) {}
-if (passed !== results.length) { console.log('FAILED:', results.filter(r => !r.ok).map(r => r.name)); process.exitCode = 1; }
+if (passed !== results.length) { console.log('FAILED:', results.filter(r => !r.ok).map(r => r.name)); }
+setTimeout(() => process.exit(passed === results.length ? 0 : 1), 300);

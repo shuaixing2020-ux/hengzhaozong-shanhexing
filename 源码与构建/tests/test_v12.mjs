@@ -2,9 +2,9 @@
 import { connectPage } from './cdp.mjs';
 import fs from 'node:fs';
 const GD = '/home/user/Doubao/chats/38462713461158402/衡照宗山河行';
-const OUTDIR = GD + '/验收截图_v1.4/回归_v12';
+const OUTDIR = GD + '/验收截图_v1.5/回归_v12';
 fs.mkdirSync(OUTDIR, { recursive: true });
-const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.4.html';
+const URL = 'file://' + GD + '/可玩版本/衡照宗山河行_3D地图与移动_v1.5.html';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 const c = await connectPage(9339);
@@ -70,8 +70,8 @@ const chain = await c.evaluate(`(() => {
 check('境界链：筑基四关→紫府两关→金丹，名称与卡点标注正确',
   chain.n11.includes('筑基中期') && chain.n11.includes('缺地火') && chain.n14.includes('紫府初期') && chain.n21.includes('紫府圆满') && chain.n22.includes('金丹初期') && chain.n31 === null &&
   chain.l21 === '紫府初期' && chain.l31 === '金丹初期', { n11: chain.n11, n14: chain.n14, n22: chain.n22 });
-check('资粮：筑基圆满→紫府 420、紫府初期→圆满 320、紫府圆满→金丹 520（各半）',
-  chain.c14.cost === 420 && chain.c14.juNeed === 210 && chain.c21.cost === 320 && chain.c22.cost === 520 && chain.c22.jingNeed === 260, [chain.c14, chain.c21, chain.c22]);
+check('资粮（v1.5 砍到 1/3）：筑基圆满→紫府 140、紫府初期→圆满 107、紫府圆满→金丹 174（各半）',
+  chain.c14.cost === 140 && chain.c14.juNeed === 70 && chain.c21.cost === 107 && chain.c21.juNeed === 54 && chain.c22.cost === 174 && chain.c22.juNeed === 87 && chain.c22.jingNeed === 87, [chain.c14, chain.c21, chain.c22]);
 
 // ============ 2. 沙盘截图 + 前往藏经阁 ============
 await c.evaluate(`(() => { __game.setMode('map'); __game.renderAllUI(); })()`);
@@ -137,6 +137,8 @@ async function prep(realmIdx, layer, opt = {}) {
     c.gateJsFire = ${opt.fire ? 'true' : 'false'}; c.gateJsArray = ${opt.array ? 'true' : 'false'}; c.gateJsXin = ${opt.xin ? 'true' : 'false'}; c.gateZifu = ${opt.zifu ? 'true' : 'false'};
     c.brokenCount = ${opt.broken !== undefined ? opt.broken : 0}; c.mineCount = 0; c.scars = ${opt.scars !== undefined ? opt.scars : 0};
     s.buffs.qingxin = 0; s.karma = 0;
+    // v1.5 大关绑案：冲大关须先了结指定主案（此处直接置为已结，单独的大关闸口断言见 test_v15）
+    var v = __game.v13.ensure(); v.cases.huichao.status = 'solved'; v.cases.huichao.grade = 'shangji'; v.cases.zhaoxin.status = 'solved'; v.cases.zhaoxin.grade = 'shangji'; v.cases.duanhun.status = 'solved'; v.cases.duanhun.grade = 'shangji'; // v1.7：大关只认「上吉」以上
     __game.closeModal(); __game.closeEventModal && __game.closeEventModal(); __game.inspect.close();
   })()`);
   await sleep(200);
@@ -230,7 +232,8 @@ await c.clickSelector('#btnDoBreak'); await sleep(500);
 const jd1 = await c.evaluate(`(() => ({ ev: __game.getEventOpen(), opts: document.querySelectorAll('[data-jdopt]').length, txt: document.getElementById('eventBox').innerText.slice(0, 90) }))()`);
 check('点「冲关破境」→ 弹出结丹大劫·三重雷火问心（第 1 问 3 选项）', jd1.ev && jd1.opts === 3 && jd1.txt.includes('结丹大劫'), jd1);
 await sleep(300); await c.shot(OUTDIR + '/10_结丹大劫_三重雷火问心.png');
-await c.clickSelector('[data-jdopt="1"]'); await sleep(500);
+const g1 = await c.evaluate(`__game.v15.jindanGood()`);
+await c.clickSelector('[data-jdopt="' + g1[0].indexOf(false) + '"]'); await sleep(500);
 const jdFail = await c.evaluate(`(() => ({ scars: __game.state.cult.scars, realm: __game.state.realmIdx, layer: __game.state.layer, prog: __game.state.cult.layerProgress, txt: document.getElementById('modalBox').innerText.slice(0, 80) }))()`);
 check('答错一问 → 雷火反噬：道基刻痕 +1、仍紫府圆满、进度跌至 60%', jdFail.scars === 1 && jdFail.realm === 2 && jdFail.layer === 2 && jdFail.prog === 60 && jdFail.txt.includes('雷火反噬'), jdFail);
 await c.evaluate(`__game.closeModal()`);
@@ -238,10 +241,9 @@ await c.evaluate(`__game.closeModal()`);
 await prep(2, 2, { money: 600 });
 await c.evaluate(`__game.bagAdd('item_jinsui', 1); __game.state.currentNode = 'danxia'; __game.setMode('scene'); __game.openCultModal('xiulian')`); await sleep(450);
 await c.clickSelector('#btnDoBreak'); await sleep(500);
-await c.clickSelector('[data-jdopt="0"]'); await sleep(350);
+const gJ1 = await c.evaluate(`__game.v15.jindanGood()`); await c.clickSelector('[data-jdopt="' + gJ1[0].indexOf(true) + '"]'); await sleep(350);
 const jdQ2 = await c.evaluate(`document.getElementById('eventBox').innerText.slice(0, 40)`);
-await c.clickSelector('[data-jdopt="0"]'); await sleep(350);
-await c.clickSelector('[data-jdopt="0"]'); await sleep(600);
+for (let qi = 1; qi <= 2; qi++) { const gs = await c.evaluate(`__game.v15.jindanGood()`); await c.clickSelector('[data-jdopt="' + gs[qi].indexOf(true) + '"]'); await sleep(qi === 1 ? 350 : 600); }
 const jdOk = await c.evaluate(`(() => ({ realm: __game.state.realmIdx, layer: __game.state.layer, life: __game.state.lifespanMax, title: __game.state.title, txt: document.getElementById('modalBox').innerText.slice(0, 120), ev: __game.getEventOpen() }))()`);
 check('三问皆答本心 → 结丹功成：金丹初期（境界 3）、寿元 500、得称号', jdQ2.includes('2 / 3') && jdOk.realm === 3 && jdOk.layer === 1 && jdOk.life === 500 && jdOk.txt.includes('金丹功成') && !!jdOk.title, { realm: jdOk.realm, title: jdOk.title });
 await sleep(300); await c.shot(OUTDIR + '/11_结丹功成_金丹初期.png');
