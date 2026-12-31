@@ -2,7 +2,7 @@ import os, subprocess, re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(os.path.dirname(BASE))
-VER = "v1.7"
+VER = "v1.8"
 OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_%s.html" % VER))
 # 试玩版：同一份代码，构建时剔除 window.__game 调试接口（autoPlan 等整组消失）
 TRIAL_OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_%s_试玩版.html" % VER))
@@ -57,6 +57,7 @@ parts = [
     "p33_v15_ui.js",
     "p34_v16_render.js",
     "p35_v17_rules.js",
+    "p36_v18_post.js",
     "p6_ui.js",
 ]
 parts_content = {p: open(os.path.join(BASE, p), encoding="utf-8").read() for p in parts}
