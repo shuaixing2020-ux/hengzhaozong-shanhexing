@@ -13,7 +13,7 @@ if (V13_CASE_ORDER.indexOf(V14_MAIN_ID) < 0) V13_CASE_ORDER.unshift(V14_MAIN_ID)
 function v14TruthOfWho(id){ return V14_WHO_TO_TRUTH[id] || 'jia'; }
 
 function v14EmptyMainCase(){
-  return { truthId: V14_TRUTH_TO_WHO[state.truthId] || 'zhou', found: {}, judge: { who: '', want: '', how: '', evWho: '', evWant: '', evHow: '' }, status: 'open', attempts: 0, grade: '' };
+  return { truthId: V14_TRUTH_TO_WHO[state.truthId] || 'zhou', found: {}, judge: { who: '', want: '', how: '', evWho: '', evWant: '', evHow: '' }, status: 'open', attempts: 0, grade: '', wrongCount: 0 };
 }
 
 /* 旧线索（state.clues）与旧真相（state.truthId）实时映射进统一卷宗 */
@@ -129,7 +129,7 @@ v13CasePageHtml = function(cid){
   let h = _v14BaseCasePageHtml.apply(this, arguments);
   if (cid === V14_MAIN_ID){
     const cs = v13EnsureState().cases[V14_MAIN_ID];
-    if (cs && cs.status === 'solved'){
+    if (cs && (cs.status === 'solved' || cs.status === 'void')){
       h += '<div style="margin-top:10px;text-align:right;"><button class="btn" data-v14nextcase="1">重开一局 · 换一套真相（+3 日）</button></div>';
     }
   }
@@ -146,6 +146,7 @@ function v14CaseDirInner(activeCid, activeOppUid){
     const c = V13_CASES[cid], cs = (v.cases && v.cases[cid]) || { status: 'open', found: {}, grade: '', attempts: 0 };
     let meta;
     if (cs.status === 'solved') meta = (V13_GRADE[cs.grade] ? V13_GRADE[cs.grade].name.split(' ')[0] : '已结') + '已结';
+    else if (cs.status === 'void') meta = '已作废 · 真凶得手';
     else if (state.realmIdx >= c.realmMin) meta = '在办 · 线索 ' + Object.keys(cs.found || {}).length + ((typeof v08IsInjured === 'function' && v08IsInjured()) ? ' · 养伤中' : '');
     else meta = '道行未到（需' + c.realmTxt + '）';
     h += '<button class="cb-dir-item' + (cid === activeCid ? ' active' : '') + (cs.status === 'solved' ? ' done' : '') + '" data-v13case="' + cid + '"><b>' + c.no + ' · ' + c.title + '</b><span class="cb-dir-meta">' + meta + '</span></button>';

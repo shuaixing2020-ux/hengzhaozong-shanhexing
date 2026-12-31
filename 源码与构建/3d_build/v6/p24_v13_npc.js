@@ -124,7 +124,7 @@ function v13TalkNpc(info){
   let visit = '';
   try { visit = v13OnVisitInteract(info, false) || ''; } catch (e) {}
   const tr = v.trust[id] || 0;
-  const head = '<p>' + n.look + '</p>' + (tr >= 1 ? '<p style="color:#8fd3de;">' + n.bio + '</p>' : '<p class="muted">此人性情还摸不透——送一样他认的东西（或多来走动），话才肯多说。</p>') + (visit ? '<p style="color:#f0cd7d;">' + visit + '</p>' : '');
+  const head = '<p>' + n.look + '</p>' + (tr >= 1 ? '<p style="color:#8fd3de;">' + n.bio + '</p>' : '<p class="muted">此人性情还摸不透——送一样他认的东西（或多来走动），话才肯多说。</p>') + (visit ? '<p style="color:#f0cd7d;">' + visit + '</p>' : '') + (typeof v15GrudgeLine === 'function' ? v15GrudgeLine(id) : '');
   const intro = head;
   const actions = [
     {
@@ -171,7 +171,7 @@ function openV13Roster(){
     const knowWhere = v.locateKnownAll || tr >= 1;
     html += '<div class="dark-box" style="padding:8px 10px;margin:0;">' +
       '<div style="display:flex;justify-content:space-between;align-items:baseline;"><b style="color:#f0cd7d;font-size:13.5px;">' + n.name + '</b><span class="muted" style="font-size:11px;">' + n.title + '</span></div>' +
-      '<div style="font-size:12px;margin-top:3px;">信任：<b style="color:#8fd0a5;letter-spacing:2px;">' + v13TrustDots(tr) + '</b> <span class="muted">' + V13_TRUST_WORDS[tr] + '</span></div>' +
+      '<div style="font-size:12px;margin-top:3px;">信任：<b style="color:#8fd0a5;letter-spacing:2px;">' + v13TrustDots(tr) + '</b> <span class="muted">' + V13_TRUST_WORDS[tr] + '</span>' + (typeof v15GrudgeTag === 'function' ? v15GrudgeTag(id) : '') + '</div>' +
       '<div style="font-size:12px;margin-top:3px;">此时所在：' + (knowWhere ? '<b>' + v13WhereText(id) + '</b>' : '<span class="muted">行踪未明（向人“打听行踪”可得知）</span>') + '</div>' +
       '<div style="font-size:12px;margin-top:2px;">所认之礼：' + (tr >= 1 ? ITEMS[n.gift].name : '<span class="muted">' + (bagCount(n.gift) > 0 ? '（身上有「' + ITEMS[n.gift].name + '」，不妨一试）' : '尚未摸清') + '</span>') + '</div>' +
       (tr >= 2 ? '<div class="muted" style="font-size:11.5px;margin-top:3px;line-height:1.6;">' + n.bio + '</div>' : '') +

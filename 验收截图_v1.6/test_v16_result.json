@@ -1,0 +1,668 @@
+{
+ "when": "2026-12-31T07:12:44.917Z",
+ "passed": 22,
+ "total": 22,
+ "results": [
+  {
+   "name": "v1.6 加载无运行时异常",
+   "ok": true,
+   "info": [
+    [],
+    "[]"
+   ]
+  },
+  {
+   "name": "渲染模块并入：__game.renderOpt 已挂载，默认阴影 4 帧刷新 / 像素比上限 1.5",
+   "ok": true,
+   "info": {
+    "shadowEvery": 4,
+    "maxPixelRatio": 1.5
+   }
+  },
+  {
+   "name": "阴影刷新间隔可调（卡顿时可改 2 帧）：setShadowEvery(2) → 2 → 还原 4",
+   "ok": true,
+   "info": [
+    2,
+    2,
+    4
+   ]
+  },
+  {
+   "name": "像素比设置接口可用（setMaxPixelRatio）",
+   "ok": true,
+   "info": 1.5
+  },
+  {
+   "name": "三级静态合并全部生效（g 小建筑组 / f 非遮挡件 / c 遮挡散件分块）",
+   "ok": true,
+   "info": {
+    "gate": 149,
+    "market": 134,
+    "ravine": 124,
+    "library": 57,
+    "danxia": 19,
+    "dizi": 20,
+    "heisong": 0,
+    "luoyan": 0,
+    "hantan": 14,
+    "feidan": 3
+   }
+  },
+  {
+   "name": "主要场景网格数明显下降：山门 ≥140 / 坊市 ≥120 / 断魂涧 ≥110 / 藏经阁 ≥50",
+   "ok": true,
+   "info": {
+    "gate": 149,
+    "market": 134,
+    "ravine": 124,
+    "library": 57
+   }
+  },
+  {
+   "name": "各场景合并后网格数 = 原网格数 − 合并节省（自洽）",
+   "ok": true,
+   "info": {
+    "gate": "358→209",
+    "market": "422→288",
+    "ravine": "339→215",
+    "library": "262→205",
+    "danxia": "113→94",
+    "dizi": "186→166",
+    "heisong": "136→136",
+    "luoyan": "87→87",
+    "hantan": "95→81",
+    "feidan": "96→93"
+   }
+  },
+  {
+   "name": "交互件（NPC/丹炉/药包等）一个网格都没被合并",
+   "ok": true,
+   "info": {
+    "interMerged": 0,
+    "interMeshes": 74,
+    "rigMerged": 0,
+    "rigNodes": 2,
+    "badGeo": 0,
+    "badFade": 0,
+    "dynMerged": 0
+   }
+  },
+  {
+   "name": "NPC 骨架（rig）所在网格一个都没被合并，rig 节点仍在",
+   "ok": true,
+   "info": {
+    "gate": 2,
+    "market": 2,
+    "ravine": 3,
+    "library": 1,
+    "danxia": 1,
+    "dizi": 5,
+    "heisong": 2,
+    "luoyan": 1,
+    "hantan": 1,
+    "feidan": 2
+   }
+  },
+  {
+   "name": "合并出的网格几何完整（position/normal/uv/index、无 NaN）且淡出标记正确",
+   "ok": true,
+   "info": {
+    "gate": [
+     0,
+     0
+    ],
+    "market": [
+     0,
+     0
+    ],
+    "ravine": [
+     0,
+     0
+    ],
+    "library": [
+     0,
+     0
+    ],
+    "danxia": [
+     0,
+     0
+    ],
+    "dizi": [
+     0,
+     0
+    ],
+    "heisong": [
+     0,
+     0
+    ],
+    "luoyan": [
+     0,
+     0
+    ],
+    "hantan": [
+     0,
+     0
+    ],
+    "feidan": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "合并后逐场景点击拾取：所有交互物投影点都能命中交互（无「点不到」）",
+   "ok": true,
+   "info": {
+    "total": 45,
+    "nullHits": []
+   }
+  },
+  {
+   "name": "坊市北侧找到正对镜头的大屋（可被镜头挡住）",
+   "ok": true,
+   "info": {
+    "cx": 0,
+    "cz": -11,
+    "sy": 5.7,
+    "cnt": 7
+   }
+  },
+  {
+   "name": "走到坊市北缘、镜头转到北面：北侧屋子挡住主角并变半透明（淡出 ≥3 个网格）",
+   "ok": true,
+   "info": {
+    "count": 7,
+    "names": [
+     "mesh@0.0,-11.0",
+     "mesh@0.0,-11.0",
+     "mesh@-1.0,-8.9",
+     "mesh@1.1,-8.9",
+     "mesh@0.0,-11.0"
+    ]
+   }
+  },
+  {
+   "name": "再次 tick 保持淡出（不闪烁）",
+   "ok": true,
+   "info": 7
+  },
+  {
+   "name": "被淡出的物件里包含「合并后的小建筑组整组」（g 级合并件随整组一起淡出）",
+   "ok": true,
+   "info": {
+    "n": 7,
+    "g": 2
+   }
+  },
+  {
+   "name": "淡出中的网格确实换成了 opacity 0.2 的半透明材质",
+   "ok": true,
+   "info": {
+    "n": 7,
+    "ghost": 7
+   }
+  },
+  {
+   "name": "走回出生点后：刚才淡出的屋子网格全部复原（不再半透明）",
+   "ok": true,
+   "info": {
+    "fadeCount": 1,
+    "still": [
+     "mesh@0.0,7.8"
+    ]
+   }
+  },
+  {
+   "name": "出生点仅剩牌匾那一块自然淡出（对应当前镜头下的牌坊匾额，属正常遮挡）",
+   "ok": true,
+   "info": [
+    "mesh@0.0,7.8"
+   ]
+  },
+  {
+   "name": "?nomerge=1 对照组：合并被关闭（mergeDisabled=true，网格数不变）",
+   "ok": true,
+   "info": {
+    "mergeDisabled": true
+   }
+  },
+  {
+   "name": "点击拾取等价性（合并前 vs 合并后，同坐标同命中）：6 个场景全部一致",
+   "ok": true,
+   "info": {
+    "same": 28,
+    "diff": 0,
+    "diffList": []
+   }
+  },
+  {
+   "name": "绘制调用 A/B：山门 / 坊市 / 断魂涧 合并后均下降",
+   "ok": true,
+   "info": {
+    "gate": "428→264",
+    "market": "582→396",
+    "ravine": "497→295"
+   }
+  },
+  {
+   "name": "全流程结束时无运行时异常",
+   "ok": true,
+   "info": []
+  }
+ ],
+ "merged": {
+  "gate": {
+   "before": 358,
+   "after": 209,
+   "saved": 149,
+   "mergedBuckets": 20,
+   "mergedMeshes": 169,
+   "tiers": {
+    "g": 9,
+    "f": 6,
+    "c": 5
+   }
+  },
+  "market": {
+   "before": 422,
+   "after": 288,
+   "saved": 134,
+   "mergedBuckets": 24,
+   "mergedMeshes": 158,
+   "tiers": {
+    "g": 16,
+    "f": 8,
+    "c": 0
+   }
+  },
+  "ravine": {
+   "before": 339,
+   "after": 215,
+   "saved": 124,
+   "mergedBuckets": 7,
+   "mergedMeshes": 131,
+   "tiers": {
+    "g": 0,
+    "f": 6,
+    "c": 1
+   }
+  },
+  "library": {
+   "before": 262,
+   "after": 205,
+   "saved": 57,
+   "mergedBuckets": 14,
+   "mergedMeshes": 71,
+   "tiers": {
+    "g": 7,
+    "f": 6,
+    "c": 1
+   }
+  },
+  "danxia": {
+   "before": 113,
+   "after": 94,
+   "saved": 19,
+   "mergedBuckets": 7,
+   "mergedMeshes": 26,
+   "tiers": {
+    "g": 5,
+    "f": 2,
+    "c": 0
+   }
+  },
+  "dizi": {
+   "before": 186,
+   "after": 166,
+   "saved": 20,
+   "mergedBuckets": 7,
+   "mergedMeshes": 27,
+   "tiers": {
+    "g": 4,
+    "f": 3,
+    "c": 0
+   }
+  },
+  "heisong": {
+   "before": 136,
+   "after": 136,
+   "saved": 0,
+   "mergedBuckets": 0,
+   "mergedMeshes": 0,
+   "tiers": {
+    "g": 0,
+    "f": 0,
+    "c": 0
+   }
+  },
+  "luoyan": {
+   "before": 87,
+   "after": 87,
+   "saved": 0,
+   "mergedBuckets": 0,
+   "mergedMeshes": 0,
+   "tiers": {
+    "g": 0,
+    "f": 0,
+    "c": 0
+   }
+  },
+  "hantan": {
+   "before": 95,
+   "after": 81,
+   "saved": 14,
+   "mergedBuckets": 5,
+   "mergedMeshes": 19,
+   "tiers": {
+    "g": 4,
+    "f": 1,
+    "c": 0
+   }
+  },
+  "feidan": {
+   "before": 96,
+   "after": 93,
+   "saved": 3,
+   "mergedBuckets": 2,
+   "mergedMeshes": 5,
+   "tiers": {
+    "g": 0,
+    "f": 2,
+    "c": 0
+   }
+  }
+ },
+ "pickMerged": {
+  "gate": [
+   {
+    "id": "npc:zhou",
+    "hit": "npc:zhou",
+    "x": 640,
+    "y": 322
+   },
+   {
+    "id": "npc:elder",
+    "hit": "npc:elder",
+    "x": 1260,
+    "y": 397
+   },
+   {
+    "id": "poi:lion_base",
+    "hit": "poi:lion_base",
+    "x": 499,
+    "y": 234
+   },
+   {
+    "id": "poi:pine_ribbon",
+    "hit": "poi:pine_ribbon",
+    "x": 229,
+    "y": 46
+   },
+   {
+    "id": "poi:meditate",
+    "hit": "poi:meditate",
+    "x": 794,
+    "y": 504
+   }
+  ],
+  "market": [
+   {
+    "id": "npc:shop",
+    "hit": "npc:shop",
+    "x": 321,
+    "y": 159
+   },
+   {
+    "id": "npc:clerk",
+    "hit": "npc:clerk",
+    "x": 505,
+    "y": 305
+   },
+   {
+    "id": "poi:market_paper",
+    "hit": "poi:market_paper",
+    "x": 457,
+    "y": 154
+   },
+   {
+    "id": "poi:market_ledger",
+    "hit": "poi:market_ledger",
+    "x": 372,
+    "y": 235
+   },
+   {
+    "id": "poi:market_dan",
+    "hit": "poi:market_dan",
+    "x": 1333,
+    "y": 111
+   },
+   {
+    "id": "poi:market_fu",
+    "hit": "poi:market_fu",
+    "x": 1347,
+    "y": 280
+   },
+   {
+    "id": "poi:market_herb",
+    "hit": "poi:market_herb",
+    "x": 612,
+    "y": 84
+   }
+  ],
+  "ravine": [
+   {
+    "id": "npc:zhou",
+    "hit": "npc:zhou",
+    "x": 729,
+    "y": 277
+   },
+   {
+    "id": "npc:wood",
+    "hit": "npc:wood",
+    "x": 1228,
+    "y": 515
+   },
+   {
+    "id": "boss:ravine_array",
+    "hit": "boss:ravine_array",
+    "x": 932,
+    "y": 432
+   },
+   {
+    "id": "poi:ravine_herb",
+    "hit": "poi:ravine_herb",
+    "x": 1093,
+    "y": 264
+   },
+   {
+    "id": "poi:ravine_knife",
+    "hit": "poi:ravine_knife",
+    "x": 1507,
+    "y": 589
+   }
+  ],
+  "library": [
+   {
+    "id": "poi:library_stele",
+    "hit": "poi:library_stele",
+    "x": 315,
+    "y": 227
+   },
+   {
+    "id": "poi:library_desk",
+    "hit": "poi:library_desk",
+    "x": 1136,
+    "y": 336
+   },
+   {
+    "id": "npc:liu",
+    "hit": "npc:liu",
+    "x": 934,
+    "y": 356
+   }
+  ],
+  "danxia": [
+   {
+    "id": "poi:danxia_well",
+    "hit": "poi:danxia_well",
+    "x": 950,
+    "y": 234
+   },
+   {
+    "id": "poi:danxia_cliff",
+    "hit": "poi:danxia_cliff",
+    "x": 1232,
+    "y": 63
+   },
+   {
+    "id": "npc:huo",
+    "hit": "npc:huo",
+    "x": 987,
+    "y": 378
+   }
+  ],
+  "dizi": [
+   {
+    "id": "poi:dizi_well",
+    "hit": "poi:dizi_well",
+    "x": 1048,
+    "y": 300
+   },
+   {
+    "id": "npc:azhi",
+    "hit": "npc:azhi",
+    "x": 553,
+    "y": 316
+   },
+   {
+    "id": "npc:lazhiang",
+    "hit": "npc:lazhiang",
+    "x": 1192,
+    "y": 379
+   },
+   {
+    "id": "npc:hantieyi",
+    "hit": "npc:hantieyi",
+    "x": 758,
+    "y": 233
+   },
+   {
+    "id": "npc:wuer",
+    "hit": "npc:wuer",
+    "x": 907,
+    "y": 400
+   }
+  ],
+  "heisong": [
+   {
+    "id": "poi:heisong_pine",
+    "hit": "poi:heisong_pine",
+    "x": 609,
+    "y": 42
+   },
+   {
+    "id": "poi:heisong_fuling",
+    "hit": "poi:heisong_fuling",
+    "x": 1020,
+    "y": 214
+   },
+   {
+    "id": "poi:heisong_pineherb",
+    "hit": "poi:heisong_pineherb",
+    "x": 448,
+    "y": 375
+   },
+   {
+    "id": "npc:yapo",
+    "hit": "npc:yapo",
+    "x": 898,
+    "y": 314
+   }
+  ],
+  "luoyan": [
+   {
+    "id": "poi:luoyan_stone",
+    "hit": "poi:luoyan_stone",
+    "x": 729,
+    "y": 58
+   },
+   {
+    "id": "poi:luoyan_herb",
+    "hit": "poi:luoyan_herb",
+    "x": 1080,
+    "y": 255
+   },
+   {
+    "id": "poi:luoyan_bush",
+    "hit": "poi:luoyan_bush",
+    "x": 505,
+    "y": 340
+   },
+   {
+    "id": "npc:laonie",
+    "hit": "npc:laonie",
+    "x": 918,
+    "y": 319
+   }
+  ],
+  "hantan": [
+   {
+    "id": "poi:hantan_bell",
+    "hit": "poi:hantan_bell",
+    "x": 663,
+    "y": 151
+   },
+   {
+    "id": "poi:hantan_lotus",
+    "hit": "poi:hantan_lotus",
+    "x": 467,
+    "y": 280
+   },
+   {
+    "id": "poi:hantan_weed",
+    "hit": "poi:hantan_weed",
+    "x": 1183,
+    "y": 344
+   },
+   {
+    "id": "npc:amei",
+    "hit": "npc:amei",
+    "x": 869,
+    "y": 334
+   }
+  ],
+  "feidan": [
+   {
+    "id": "poi:feidan_stove",
+    "hit": "poi:feidan_stove",
+    "x": 646,
+    "y": 174
+   },
+   {
+    "id": "poi:feidan_slag",
+    "hit": "poi:feidan_slag",
+    "x": 982,
+    "y": 220
+   },
+   {
+    "id": "poi:feidan_herb",
+    "hit": "poi:feidan_herb",
+    "x": 311,
+    "y": 421
+   },
+   {
+    "id": "npc:banlong",
+    "hit": "npc:banlong",
+    "x": 902,
+    "y": 301
+   },
+   {
+    "id": "npc:xiaoman",
+    "hit": "npc:xiaoman",
+    "x": 1029,
+    "y": 329
+   }
+  ]
+ }
+}

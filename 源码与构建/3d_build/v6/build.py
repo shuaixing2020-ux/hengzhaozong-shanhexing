@@ -2,7 +2,7 @@ import os, subprocess, re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(os.path.dirname(BASE))
-OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_v1.4.html"))
+OUT = os.path.normpath(os.path.join(BASE, "..", "..", "..", "可玩版本", "衡照宗山河行_3D地图与移动_v1.6.html"))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 head = open(os.path.join(BASE, "shell_head.html"), encoding="utf-8").read()
@@ -49,6 +49,10 @@ parts = [
     "p28_v14_finale.js",
     "p29_v14_merge.js",
     "p30_v14_art.js",
+    "p31_v15_data.js",
+    "p32_v15_rules.js",
+    "p33_v15_ui.js",
+    "p34_v16_render.js",
     "p6_ui.js",
 ]
 parts_content = {p: open(os.path.join(BASE, p), encoding="utf-8").read() for p in parts}
